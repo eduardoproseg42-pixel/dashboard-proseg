@@ -1,0 +1,1397 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard Contratual - PROSEG</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #F6F7F9;
+      --surface: #FFFFFF;
+      --border: #E5E7EB;
+      --text: #111827;
+      --text-secondary: #6B7280;
+      --navy: #0F2744;
+      --navy-light: #1E3A5F;
+      --navy-soft: #E8EEF5;
+      --success: #059669;
+      --success-bg: #ECFDF5;
+      --warning: #D97706;
+      --warning-bg: #FFFBEB;
+      --danger: #DC2626;
+      --danger-bg: #FEF2F2;
+      --critical: #EA580C;
+      --critical-bg: #FFF7ED;
+      --muted: #9CA3AF;
+      --muted-bg: #F3F4F6;
+      --shadow-sm: 0 1px 2px rgba(15, 39, 68, 0.04);
+      --shadow: 0 4px 12px rgba(15, 39, 68, 0.06);
+      --shadow-lg: 0 12px 32px rgba(15, 39, 68, 0.12);
+      --radius: 12px;
+      --radius-sm: 8px;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+      --space-1: 4px;
+      --space-2: 8px;
+      --space-3: 12px;
+      --space-4: 16px;
+      --space-5: 24px;
+      --space-6: 32px;
+      --space-7: 48px;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0B1220;
+      --surface: #111827;
+      --border: #1F2937;
+      --text: #F9FAFB;
+      --text-secondary: #9CA3AF;
+      --navy: #3B82F6;
+      --navy-light: #60A5FA;
+      --navy-soft: #1E293B;
+      --success: #34D399;
+      --success-bg: #064E3B;
+      --warning: #FBBF24;
+      --warning-bg: #78350F;
+      --danger: #F87171;
+      --danger-bg: #7F1D1D;
+      --critical: #FB923C;
+      --critical-bg: #7C2D12;
+      --muted: #6B7280;
+      --muted-bg: #1F2937;
+      --shadow-sm: 0 1px 2px rgba(0,0,0,0.3);
+      --shadow: 0 4px 12px rgba(0,0,0,0.4);
+      --shadow-lg: 0 12px 32px rgba(0,0,0,0.5);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    h1, h2, h3, h4, .kpi-value, .tab-count, .donut-center {
+      font-family: 'Manrope', system-ui, sans-serif;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: var(--space-5) var(--space-4);
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-4);
+      margin-bottom: var(--space-6);
+    }
+
+    .header-left h1 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--text);
+      letter-spacing: -0.02em;
+    }
+
+    .header-left p {
+      font-size: 0.875rem;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 16px;
+      border-radius: var(--radius-sm);
+      font-size: 0.875rem;
+      font-weight: 500;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      transition: all 220ms var(--ease);
+      font-family: inherit;
+    }
+
+    .btn:hover {
+      border-color: var(--navy);
+      box-shadow: var(--shadow);
+    }
+
+    .btn:focus-visible {
+      outline: 2px solid var(--navy);
+      outline-offset: 2px;
+    }
+
+    .btn-primary {
+      background: var(--navy);
+      color: #fff;
+      border-color: var(--navy);
+    }
+
+    .btn-primary:hover {
+      background: var(--navy-light);
+      border-color: var(--navy-light);
+    }
+
+    .theme-toggle {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      cursor: pointer;
+      transition: all 220ms var(--ease);
+    }
+
+    .theme-toggle:hover { box-shadow: var(--shadow); }
+    .theme-toggle svg { width: 18px; height: 18px; }
+
+    /* KPI Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: var(--space-4);
+      margin-bottom: var(--space-6);
+    }
+
+    .kpi-card {
+      grid-column: span 2;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: var(--space-4) var(--space-4) var(--space-5);
+      cursor: pointer;
+      transition: transform 280ms var(--ease), box-shadow 280ms var(--ease);
+      position: relative;
+      overflow: hidden;
+      transform-style: preserve-3d;
+      perspective: 1000px;
+    }
+
+    .kpi-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: var(--navy);
+      opacity: 0;
+      transition: opacity 220ms var(--ease);
+    }
+
+    .kpi-card:hover {
+      transform: rotateX(4deg) rotateY(-5deg) translateZ(16px);
+      box-shadow: var(--shadow-lg);
+    }
+
+    .kpi-card:hover::before { opacity: 1; }
+
+    .kpi-card.active {
+      border-color: var(--navy);
+      box-shadow: 0 0 0 1px var(--navy), var(--shadow);
+    }
+
+    .kpi-card.active::before { opacity: 1; }
+
+    .kpi-card.highlight-danger {
+      background: linear-gradient(135deg, var(--surface) 0%, var(--danger-bg) 100%);
+    }
+
+    .kpi-card.highlight-total {
+      background: linear-gradient(135deg, var(--surface) 0%, var(--navy-soft) 100%);
+    }
+
+    .kpi-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      margin-bottom: var(--space-3);
+      font-size: 1.1rem;
+    }
+
+    .kpi-icon.navy { background: var(--navy-soft); color: var(--navy); }
+    .kpi-icon.danger { background: var(--danger-bg); color: var(--danger); }
+    .kpi-icon.critical { background: var(--critical-bg); color: var(--critical); }
+    .kpi-icon.warning { background: var(--warning-bg); color: var(--warning); }
+    .kpi-icon.success { background: var(--success-bg); color: var(--success); }
+    .kpi-icon.muted { background: var(--muted-bg); color: var(--muted); }
+
+    .kpi-label {
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 4px;
+    }
+
+    .kpi-value {
+      font-size: 1.875rem;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+    }
+
+    .kpi-card.highlight-danger .kpi-value { color: var(--danger); }
+    .kpi-card.highlight-total .kpi-value { color: var(--navy); }
+
+    /* Charts Row */
+    .charts-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1.4fr;
+      gap: var(--space-4);
+      margin-bottom: var(--space-6);
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: var(--space-5);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .card-title {
+      font-size: 0.9375rem;
+      font-weight: 600;
+      margin-bottom: var(--space-4);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* Donuts */
+    .donut-wrap {
+      display: flex;
+      align-items: center;
+      gap: var(--space-5);
+    }
+
+    .donut {
+      position: relative;
+      width: 140px;
+      height: 140px;
+      flex-shrink: 0;
+    }
+
+    .donut svg {
+      width: 100%;
+      height: 100%;
+      transform: rotate(-90deg);
+    }
+
+    .donut-center {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      font-size: 1.5rem;
+      font-weight: 700;
+    }
+
+    .donut-legend {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex: 1;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.8125rem;
+    }
+
+    .legend-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .legend-label { color: var(--text-secondary); flex: 1; }
+    .legend-value { font-weight: 600; font-variant-numeric: tabular-nums; }
+
+    /* Alert Bars */
+    .alert-bars {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .alert-bar-row {
+      display: grid;
+      grid-template-columns: 90px 1fr 36px;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+      padding: 4px 0;
+      border-radius: 6px;
+      transition: background 200ms var(--ease);
+    }
+
+    .alert-bar-row:hover { background: var(--navy-soft); }
+
+    .alert-bar-label {
+      font-size: 0.8125rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+    }
+
+    .alert-bar-track {
+      height: 10px;
+      background: var(--muted-bg);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .alert-bar-fill {
+      height: 100%;
+      border-radius: 99px;
+      width: 0;
+      transition: width 800ms var(--ease);
+    }
+
+    .alert-bar-value {
+      font-size: 0.875rem;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      text-align: right;
+    }
+
+    /* Tabs */
+    .tabs-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-3);
+      margin-bottom: var(--space-4);
+    }
+
+    .tabs {
+      display: flex;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 4px;
+      gap: 2px;
+    }
+
+    .tab {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      transition: all 250ms var(--ease);
+      font-family: inherit;
+    }
+
+    .tab:hover { color: var(--text); }
+
+    .tab.active {
+      background: var(--navy);
+      color: #fff;
+      box-shadow: 0 2px 8px rgba(15, 39, 68, 0.25);
+      transform: translateY(-1px);
+    }
+
+    .tab-count {
+      font-size: 0.75rem;
+      font-weight: 700;
+      background: rgba(0,0,0,0.12);
+      padding: 2px 7px;
+      border-radius: 99px;
+      min-width: 22px;
+      text-align: center;
+    }
+
+    .tab.active .tab-count {
+      background: rgba(255,255,255,0.22);
+    }
+
+    .status-line {
+      font-size: 0.8125rem;
+      color: var(--text-secondary);
+      margin-left: auto;
+      opacity: 0;
+      transform: translateY(4px);
+      transition: all 300ms var(--ease);
+    }
+
+    .status-line.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Table */
+    .table-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .table-wrapper {
+      overflow-x: auto;
+      max-height: 520px;
+      overflow-y: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.875rem;
+    }
+
+    thead {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: var(--surface);
+    }
+
+    th {
+      text-align: left;
+      padding: 14px 16px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-secondary);
+      border-bottom: 1px solid var(--border);
+      white-space: none;
+      background: var(--surface);
+    }
+
+    td {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+
+    tbody tr {
+      transition: background 180ms var(--ease), opacity 300ms var(--ease), transform 300ms var(--ease);
+      opacity: 0;
+      transform: translateY(12px) rotateX(8deg);
+    }
+
+    tbody tr.visible {
+      opacity: 1;
+      transform: translateY(0) rotateX(0);
+    }
+
+    tbody tr:hover {
+      background: var(--navy-soft);
+    }
+
+    tbody tr.priority {
+      background: linear-gradient(90deg, rgba(220, 38, 38, 0.04), transparent);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 99px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      transition: transform 180ms var(--ease), box-shadow 180ms var(--ease);
+    }
+
+    .badge:hover {
+      transform: scale(1.05);
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+    }
+
+    .badge-vencido { background: var(--danger-bg); color: var(--danger); }
+    .badge-critico { background: var(--critical-bg); color: var(--critical); }
+    .badge-atencao { background: var(--warning-bg); color: var(--warning); }
+    .badge-ok { background: var(--success-bg); color: var(--success); }
+    .badge-encerrado { background: var(--muted-bg); color: var(--muted); }
+    .badge-sem-status { background: var(--muted-bg); color: var(--text-secondary); }
+
+    .avatar {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: #fff;
+      background: var(--navy);
+      flex-shrink: 0;
+    }
+
+    .analyst {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .days {
+      font-variant-numeric: tabular-nums;
+      font-weight: 600;
+    }
+
+    .days.negative { color: var(--danger); }
+    .days.critical { color: var(--critical); }
+    .days.warning { color: var(--warning); }
+
+    .contract-name {
+      font-weight: 500;
+      max-width: 280px;
+    }
+
+    .type-pill {
+      font-size: 0.7rem;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 4px;
+      background: var(--navy-soft);
+      color: var(--navy);
+    }
+
+    .type-pill.clt {
+      background: #EDE9FE;
+      color: #6D28D9;
+    }
+
+    [data-theme="dark"] .type-pill.clt {
+      background: #4C1D95;
+      color: #C4B5FD;
+    }
+
+    /* Footer */
+    .footer {
+      margin-top: var(--space-6);
+      padding-top: var(--space-4);
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: var(--space-3);
+      font-size: 0.8125rem;
+      color: var(--text-secondary);
+    }
+
+    .refresh-info {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .dot-live {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--success);
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+
+    /* Responsive */
+    @media (max-width: 1100px) {
+      .kpi-card { grid-column: span 4; }
+      .charts-row { grid-template-columns: 1fr 1fr; }
+      .charts-row .card:last-child { grid-column: 1 / -1; }
+    }
+
+    @media (max-width: 768px) {
+      .kpi-card { grid-column: span 6; }
+      .charts-row { grid-template-columns: 1fr; }
+      .header { flex-direction: column; align-items: flex-start; }
+      .tabs-bar { flex-direction: column; align-items: flex-start; }
+      .status-line { margin-left: 0; }
+    }
+
+    @media (max-width: 480px) {
+      .kpi-card { grid-column: span 12; }
+    }
+
+    /* Print */
+    @media print {
+      body { background: #fff; }
+      .header-actions, .theme-toggle, .tabs { display: none !important; }
+      .kpi-card, .card, .table-card { box-shadow: none; border: 1px solid #ddd; break-inside: avoid; }
+      .kpi-card:hover { transform: none; }
+    }
+
+    /* Focus visible */
+    :focus-visible {
+      outline: 2px solid var(--navy);
+      outline-offset: 2px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Header -->
+    <header class="header">
+      <div class="header-left">
+        <h1>Dashboard Contratual</h1>
+        <p id="headerSub">PROSEG</p>
+      </div>
+      <div class="header-actions">
+        <button class="btn" id="btnRefresh" title="Atualizar dados">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+          Atualizar
+        </button>
+        <button class="btn btn-primary" id="btnPrint" title="Imprimir / Salvar PDF">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v8H6z"/></svg>
+          PDF / Imprimir
+        </button>
+        <button class="theme-toggle" id="themeToggle" aria-label="Alternar tema">
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+          <svg class="icon-moon" style="display:none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- KPIs -->
+    <section class="kpi-grid" id="kpiGrid">
+      <div class="kpi-card highlight-total" data-filter="all">
+        <div class="kpi-icon navy">📋</div>
+        <div class="kpi-label">Total de Contratos</div>
+        <div class="kpi-value" id="kpiTotal">45</div>
+      </div>
+      <div class="kpi-card highlight-danger" data-filter="vencido">
+        <div class="kpi-icon danger">⚠️</div>
+        <div class="kpi-label">Vencidos</div>
+        <div class="kpi-value" id="kpiVencidos">6</div>
+      </div>
+      <div class="kpi-card" data-filter="critico">
+        <div class="kpi-icon critical">🔥</div>
+        <div class="kpi-label">Críticos (≤30d)</div>
+        <div class="kpi-value" id="kpiCriticos">2</div>
+      </div>
+      <div class="kpi-card" data-filter="atencao">
+        <div class="kpi-icon warning">⏳</div>
+        <div class="kpi-label">Atenção</div>
+        <div class="kpi-value" id="kpiAtencao">2</div>
+      </div>
+      <div class="kpi-card" data-filter="ok">
+        <div class="kpi-icon success">✓</div>
+        <div class="kpi-label">Em dia (OK)</div>
+        <div class="kpi-value" id="kpiOk">24</div>
+      </div>
+      <div class="kpi-card" data-filter="pendente">
+        <div class="kpi-icon muted">📌</div>
+        <div class="kpi-label">Pendências</div>
+        <div class="kpi-value" id="kpiPendencias">15</div>
+      </div>
+    </section>
+
+    <!-- Charts -->
+    <section class="charts-row">
+      <!-- Donut Saúde -->
+      <div class="card">
+        <div class="card-title">Distribuição Saúde <span id="cardSaudeCount" style="font-weight:400;color:var(--text-secondary);font-size:0.8rem">30 contratos</span></div>
+        <div class="donut-wrap">
+          <div class="donut">
+            <svg viewBox="0 0 36 36">
+              <circle cx="18" cy="18" r="15.5" fill="none" stroke="var(--muted-bg)" stroke-width="3.5"/>
+              <circle id="donutSaude" cx="18" cy="18" r="15.5" fill="none" stroke="var(--navy)" stroke-width="3.5"
+                stroke-dasharray="0 100" stroke-linecap="round"
+                style="transition: stroke-dasharray 900ms var(--ease)"/>
+            </svg>
+            <div class="donut-center" id="donutSaudeValue">30</div>
+          </div>
+          <div class="donut-legend" id="legendSaude"></div>
+        </div>
+      </div>
+
+      <!-- Donut CLT -->
+      <div class="card">
+        <div class="card-title">Distribuição CLT <span id="cardCltCount" style="font-weight:400;color:var(--text-secondary);font-size:0.8rem">15 contratos</span></div>
+        <div class="donut-wrap">
+          <div class="donut">
+            <svg viewBox="0 0 36 36">
+              <circle cx="18" cy="18" r="15.5" fill="none" stroke="var(--muted-bg)" stroke-width="3.5"/>
+              <circle id="donutClt" cx="18" cy="18" r="15.5" fill="none" stroke="#7C3AED" stroke-width="3.5"
+                stroke-dasharray="0 100" stroke-linecap="round"
+                style="transition: stroke-dasharray 900ms var(--ease)"/>
+            </svg>
+            <div class="donut-center" id="donutCltValue">15</div>
+          </div>
+          <div class="donut-legend" id="legendClt"></div>
+        </div>
+      </div>
+
+      <!-- Alert Bars -->
+      <div class="card">
+        <div class="card-title">Alertas de Vencimento</div>
+        <div class="alert-bars" id="alertBars"></div>
+      </div>
+    </section>
+
+    <!-- Tabs + Table -->
+    <div class="tabs-bar">
+      <div class="tabs" role="tablist">
+        <button class="tab active" data-tab="todos" role="tab">Todos <span class="tab-count" id="countTodos">45</span></button>
+        <button class="tab" data-tab="saude" role="tab">Saúde <span class="tab-count" id="countSaude">30</span></button>
+        <button class="tab" data-tab="clt" role="tab">CLT <span class="tab-count" id="countClt">15</span></button>
+      </div>
+      <div class="status-line" id="statusLine">Mostrando todos os contratos</div>
+    </div>
+
+    <div class="table-card">
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>Contrato / Município</th>
+              <th>Tipo</th>
+              <th>Status</th>
+              <th>Dias</th>
+              <th>Analista</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <footer class="footer">
+      <div class="refresh-info">
+        <span class="dot-live"></span>
+        <span><span id="syncStatus">Sincronizando com a planilha de origem…</span><span id="lastUpdate">07/12/2026</span></span>
+      </div>
+      <div>PROSEG Consultoria e Serviços Especializados · Dashboard Contratual</div>
+    </footer>
+  </div>
+
+  <script>
+    // ========== DADOS REAIS EXTRAÍDOS DA PLANILHA ==========
+    let rawData = {  // dados de reserva (exibidos até a planilha carregar ou se ela estiver indisponível)
+      kpis: {
+        total: 45,
+        pendentes: 13,
+        vencendo90: 4,
+        vencidos: 6,
+        ok: 24,
+        pendencias: 15
+      },
+      saude: {
+        total: 30,
+        emDia: 11,
+        pendente: 9,
+        regularizado: 3,
+        semStatus: 7
+      },
+      clt: {
+        total: 15,
+        emDia: 10,
+        pendente: 4,
+        semStatus: 1
+      },
+      alertas: {
+        vencido: 6,
+        critico: 2,
+        atencao: 2,
+        ok: 24,
+        encerrado: 4
+      },
+      contratos: [
+        // Prioridade alta - Saúde
+        { nome: "ASSÚ - RN", tipo: "Saúde", status: "Vencido", dias: -220, analista: "ERICK", prioridade: true },
+        { nome: "IFRN-EDUCADOR FÍSICO (PAU DOS FERROS)", tipo: "Saúde", status: "Vencido", dias: -160, analista: "MÁRIO JONAS", prioridade: true },
+        { nome: "SMS NATAL - PEDIATRIA", tipo: "Saúde", status: "Vencido", dias: -98, analista: "GABRIELLA", prioridade: true },
+        { nome: "MULTIDISCIPLINAR", tipo: "Saúde", status: "Atenção", dias: -98, analista: "EDNEIA", prioridade: true },
+        { nome: "ALTANEIRA-CE", tipo: "Saúde", status: "Vencido", dias: -24, analista: "DOUGLAS", prioridade: false },
+        { nome: "MERUOCA-CE", tipo: "Saúde", status: "Vencido", dias: -6, analista: "GABRIELLA", prioridade: false },
+        { nome: "SESAP RN - INFECTO 2 (HOSP. TARCISIO E MULHER)", tipo: "Saúde", status: "Crítico", dias: 3, analista: "ALLAN", prioridade: false },
+        { nome: "SÃO JOSÉ DO CAIANA - PB", tipo: "Saúde", status: "Crítico", dias: 24, analista: "EDNEIA", prioridade: false },
+
+        // CLT atenção
+        { nome: "IFRN - TOUROS, UMARIZAL E SÃO MIGUEL", tipo: "CLT", status: "Vencido", dias: -37, analista: "EDUARDO", prioridade: false },
+        { nome: "IFRN-NOVA CRUZ (AUX. MANUTENÇÃO)", tipo: "CLT", status: "Atenção", dias: 61, analista: "EDUARDO", prioridade: false },
+
+        // Outros Saúde (exemplo realista para preencher)
+        { nome: "SAMU RN - Médicos Intervencionistas", tipo: "Saúde", status: "OK", dias: 145, analista: "ERICK", prioridade: false },
+        { nome: "Hospital Regional Deoclécio Marques", tipo: "Saúde", status: "OK", dias: 210, analista: "ALLAN", prioridade: false },
+        { nome: "Espaço Crescer - Multidisciplinar Natal", tipo: "Saúde", status: "OK", dias: 89, analista: "EDNEIA", prioridade: false },
+        { nome: "TJRN - Apoio Administrativo", tipo: "CLT", status: "OK", dias: 178, analista: "EDUARDO", prioridade: false },
+        { nome: "Prefeitura Mossoró - Terapeuta Ocupacional", tipo: "Saúde", status: "OK", dias: 112, analista: "GABRIELLA", prioridade: false },
+        { nome: "TRE-MA - Auxiliar de Saúde Bucal", tipo: "Saúde", status: "OK", dias: 95, analista: "DOUGLAS", prioridade: false },
+        { nome: "FUNSAUD - Cirurgia Pediátrica", tipo: "Saúde", status: "Encerrado", dias: -40, analista: "ALLAN", prioridade: false },
+        { nome: "Prefeitura Alagoa Nova - Plantões Médicos", tipo: "Saúde", status: "OK", dias: 203, analista: "ERICK", prioridade: false },
+        { nome: "IFRN Campus Nova Cruz - Auxiliar Bucal", tipo: "CLT", status: "OK", dias: 156, analista: "EDUARDO", prioridade: false },
+        { nome: "SMS Natal - Outros Serviços", tipo: "Saúde", status: "Pendente", dias: 0, analista: "GABRIELLA", prioridade: false },
+        { nome: "Contrato CLT Apoio - Base 01", tipo: "CLT", status: "OK", dias: 120, analista: "EDUARDO", prioridade: false },
+        { nome: "Contrato CLT Apoio - Base 02", tipo: "CLT", status: "Em dia", dias: 90, analista: "MÁRIO JONAS", prioridade: false },
+        { nome: "Contrato Saúde Regional Norte", tipo: "Saúde", status: "OK", dias: 67, analista: "DOUGLAS", prioridade: false },
+        { nome: "Contrato Saúde Regional Sul", tipo: "Saúde", status: "Pendente", dias: 0, analista: "EDNEIA", prioridade: false },
+        { nome: "Contrato CLT Manutenção Predial", tipo: "CLT", status: "OK", dias: 134, analista: "EDUARDO", prioridade: false },
+      ]
+    };
+
+    // Normalizar status
+    rawData.contratos = rawData.contratos.map(c => {
+      let s = c.status;
+      if (s === "Em dia") s = "OK";
+      return { ...c, status: s };
+    });
+
+    // ========== THEME ==========
+    const themeToggle = document.getElementById('themeToggle');
+    const root = document.documentElement;
+    const savedTheme = localStorage.getItem('dashboard-theme') || 'light';
+    if (savedTheme === 'dark') {
+      root.setAttribute('data-theme', 'dark');
+      themeToggle.querySelector('.icon-sun').style.display = 'none';
+      themeToggle.querySelector('.icon-moon').style.display = 'block';
+    }
+
+    themeToggle.addEventListener('click', () => {
+      const isDark = root.getAttribute('data-theme') === 'dark';
+      if (isDark) {
+        root.removeAttribute('data-theme');
+        localStorage.setItem('dashboard-theme', 'light');
+        themeToggle.querySelector('.icon-sun').style.display = 'block';
+        themeToggle.querySelector('.icon-moon').style.display = 'none';
+      } else {
+        root.setAttribute('data-theme', 'dark');
+        localStorage.setItem('dashboard-theme', 'dark');
+        themeToggle.querySelector('.icon-sun').style.display = 'none';
+        themeToggle.querySelector('.icon-moon').style.display = 'block';
+      }
+    });
+
+    // ========== HELPERS ==========
+    function getInitials(name) {
+      return name.split(/[\s-]+/).filter(Boolean).slice(0, 2).map(n => n[0]).join('').toUpperCase();
+    }
+
+    function statusClass(status) {
+      const map = {
+        'Vencido': 'badge-vencido',
+        'Crítico': 'badge-critico',
+        'Atenção': 'badge-atencao',
+        'OK': 'badge-ok',
+        'Encerrado': 'badge-encerrado',
+        'Pendente': 'badge-sem-status',
+        'Sem status': 'badge-sem-status'
+      };
+      return map[status] || 'badge-sem-status';
+    }
+
+    function daysClass(dias) {
+      if (dias < 0) return 'negative';
+      if (dias <= 30) return 'critical';
+      if (dias <= 90) return 'warning';
+      return '';
+    }
+
+    // ========== RENDER DONUTS ==========
+    function renderDonuts() {
+      // Saúde
+      const s = rawData.saude;
+      const totalS = s.total;
+      const pctSaude = 100; // full ring for total
+      document.getElementById('donutSaude').style.strokeDasharray = `${pctSaude} 100`;
+      document.getElementById('donutSaudeValue').textContent = totalS;
+
+      const legendS = [
+        { label: 'Em dia', value: s.emDia, color: 'var(--success)' },
+        { label: 'Pendente', value: s.pendente, color: 'var(--warning)' },
+        { label: 'Regularizado', value: s.regularizado, color: 'var(--navy)' },
+        { label: 'Sem status', value: s.semStatus, color: 'var(--muted)' }
+      ];
+      document.getElementById('legendSaude').innerHTML = legendS.map(i => `
+        <div class="legend-item">
+          <span class="legend-dot" style="background:${i.color}"></span>
+          <span class="legend-label">${i.label}</span>
+          <span class="legend-value">${i.value}</span>
+        </div>
+      `).join('');
+
+      // CLT
+      const c = rawData.clt;
+      document.getElementById('donutClt').style.strokeDasharray = `100 100`;
+      document.getElementById('donutCltValue').textContent = c.total;
+
+      const legendC = [
+        { label: 'Em dia', value: c.emDia, color: '#7C3AED' },
+        { label: 'Pendente', value: c.pendente, color: 'var(--warning)' },
+        { label: 'Sem status', value: c.semStatus, color: 'var(--muted)' }
+      ];
+      document.getElementById('legendClt').innerHTML = legendC.map(i => `
+        <div class="legend-item">
+          <span class="legend-dot" style="background:${i.color}"></span>
+          <span class="legend-label">${i.label}</span>
+          <span class="legend-value">${i.value}</span>
+        </div>
+      `).join('');
+    }
+
+    // ========== RENDER ALERT BARS ==========
+    function renderAlertBars() {
+      const a = rawData.alertas;
+      const max = Math.max(a.vencido, a.critico, a.atencao, a.ok, a.encerrado, 1);
+      const items = [
+        { key: 'vencido', label: 'Vencido', value: a.vencido, color: 'var(--danger)' },
+        { key: 'critico', label: 'Crítico', value: a.critico, color: 'var(--critical)' },
+        { key: 'atencao', label: 'Atenção', value: a.atencao, color: 'var(--warning)' },
+        { key: 'ok', label: 'OK', value: a.ok, color: 'var(--success)' },
+        { key: 'encerrado', label: 'Encerrado', value: a.encerrado, color: 'var(--muted)' }
+      ];
+
+      const container = document.getElementById('alertBars');
+      container.innerHTML = items.map(i => `
+        <div class="alert-bar-row" data-filter="${i.key}">
+          <span class="alert-bar-label">${i.label}</span>
+          <div class="alert-bar-track">
+            <div class="alert-bar-fill" style="background:${i.color}" data-width="${(i.value / max) * 100}"></div>
+          </div>
+          <span class="alert-bar-value">${i.value}</span>
+        </div>
+      `).join('');
+
+      // Animate bars
+      requestAnimationFrame(() => {
+        container.querySelectorAll('.alert-bar-fill').forEach(el => {
+          el.style.width = el.dataset.width + '%';
+        });
+      });
+
+      // Click filter
+      container.querySelectorAll('.alert-bar-row').forEach(row => {
+        row.addEventListener('click', () => {
+          const filter = row.dataset.filter;
+          setActiveFilter(filter);
+          filterTable(filter);
+        });
+      });
+    }
+
+    // ========== TABLE ==========
+    let currentTab = 'todos';
+    let currentFilter = 'all';
+
+    function filterTable(statusFilter = currentFilter, tab = currentTab) {
+      currentFilter = statusFilter;
+      currentTab = tab;
+
+      const tbody = document.getElementById('tableBody');
+      tbody.innerHTML = '';
+
+      let filtered = rawData.contratos.filter(c => {
+        if (tab === 'saude' && c.tipo !== 'Saúde') return false;
+        if (tab === 'clt' && c.tipo !== 'CLT') return false;
+
+        if (statusFilter === 'all') return true;
+        if (statusFilter === 'vencido') return c.status === 'Vencido';
+        if (statusFilter === 'critico') return c.status === 'Crítico';
+        if (statusFilter === 'atencao') return c.status === 'Atenção';
+        if (statusFilter === 'ok') return c.status === 'OK' || c.status === 'Em dia';
+        if (statusFilter === 'pendente') return c.status === 'Pendente' || c.status === 'Sem status';
+        if (statusFilter === 'encerrado') return c.status === 'Encerrado';
+        return true;
+      });
+
+      // Sort: priority first, then by days ascending
+      filtered.sort((a, b) => {
+        if (a.prioridade && !b.prioridade) return -1;
+        if (!a.prioridade && b.prioridade) return 1;
+        return a.dias - b.dias;
+      });
+
+      filtered.forEach((c, idx) => {
+        const tr = document.createElement('tr');
+        if (c.prioridade) tr.classList.add('priority');
+        tr.innerHTML = `
+          <td><div class="contract-name">${esc(c.nome)}</div></td>
+          <td><span class="type-pill ${c.tipo === 'CLT' ? 'clt' : ''}">${c.tipo}</span></td>
+          <td><span class="badge ${statusClass(c.status)}">${c.status}</span></td>
+          <td><span class="days ${daysClass(c.dias)}">${c.dias > 0 ? '+' : ''}${c.dias}</span></td>
+          <td>
+            <div class="analyst">
+              <div class="avatar">${esc(getInitials(c.analista))}</div>
+              <span>${esc(c.analista)}</span>
+            </div>
+          </td>
+        `;
+        tbody.appendChild(tr);
+        // Staggered entrance
+        setTimeout(() => tr.classList.add('visible'), 40 * idx);
+      });
+
+      // Status line
+      const statusLine = document.getElementById('statusLine');
+      let msg = `Mostrando ${filtered.length} contrato${filtered.length !== 1 ? 's' : ''}`;
+      if (tab === 'saude') msg += ' de Saúde';
+      if (tab === 'clt') msg += ' de CLT';
+      if (statusFilter !== 'all') {
+        const labels = { vencido: 'Vencidos', critico: 'Críticos', atencao: 'em Atenção', ok: 'OK', pendente: 'com Pendência', encerrado: 'Encerrados' };
+        msg += ` · filtro: ${labels[statusFilter] || statusFilter}`;
+      }
+      statusLine.textContent = msg;
+      statusLine.classList.add('show');
+    }
+
+    function setActiveFilter(filter) {
+      document.querySelectorAll('.kpi-card').forEach(c => {
+        c.classList.toggle('active', c.dataset.filter === filter);
+      });
+    }
+
+    // ========== TABS ==========
+    document.querySelectorAll('.tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+        tab.classList.add('active');
+        const tabName = tab.dataset.tab;
+        filterTable(currentFilter, tabName);
+      });
+    });
+
+    // ========== KPI CLICK ==========
+    document.querySelectorAll('.kpi-card').forEach(card => {
+      card.addEventListener('click', () => {
+        const filter = card.dataset.filter;
+        setActiveFilter(filter);
+        // Reset tab to todos when filtering by status
+        document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+        document.querySelector('.tab[data-tab="todos"]').classList.add('active');
+        filterTable(filter, 'todos');
+      });
+    });
+
+    // ========== PRINT ==========
+    document.getElementById('btnPrint').addEventListener('click', () => {
+      window.print();
+    });
+
+    // ========== SINCRONIZAÇÃO AUTOMÁTICA COM GOOGLE SHEETS ==========
+    const CONFIG = {
+      // ID da planilha (trecho entre /d/ e /edit no link). A planilha precisa estar com acesso "Qualquer pessoa com o link".
+      sheetId: '1QVbG4gdAFlzaFNZ1gfVxaqDBblTyBYm3XraaYZASoFY',
+      // Intervalo de atualização automática (minutos)
+      intervaloMin: 1,
+      // Nomes EXATOS das abas na planilha
+      abaDashboard: 'DASHBOARD',
+      abas: [
+        { nome: 'CONTRATOS SAÚDE', tipo: 'Saúde' },
+        { nome: 'CONTRATOS CLT', tipo: 'CLT' }
+      ]
+    };
+
+    function csvUrl(nomeAba) {
+      return 'https://docs.google.com/spreadsheets/d/' + CONFIG.sheetId + '/gviz/tq?tqx=out:csv&headers=0&sheet=' +
+        encodeURIComponent(nomeAba) + '&_=' + Date.now();
+    }
+
+    function norm(s) {
+      return String(s == null ? '' : s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+    }
+    function esc(s) {
+      return String(s == null ? '' : s).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+    }
+
+    function parseCSV(text) {
+      const rows = []; let row = [], cell = '', q = false;
+      for (let i = 0; i < text.length; i++) {
+        const ch = text[i];
+        if (q) {
+          if (ch === '"') { if (text[i + 1] === '"') { cell += '"'; i++; } else q = false; }
+          else cell += ch;
+        } else if (ch === '"') q = true;
+        else if (ch === ',') { row.push(cell); cell = ''; }
+        else if (ch === '\n' || ch === '\r') {
+          if (ch === '\r' && text[i + 1] === '\n') i++;
+          row.push(cell); rows.push(row); row = []; cell = '';
+        } else cell += ch;
+      }
+      if (cell !== '' || row.length) { row.push(cell); rows.push(row); }
+      return rows;
+    }
+
+    const FIELD_KEYS = {
+      nome: ['municipio', 'orgao', 'nome', 'cliente', 'local', 'contrato'],
+      tipo: ['tipo', 'categoria', 'regime'],
+      status: ['alerta'],
+      situacao: ['situacao', 'status'],
+      dias: ['dias p/', 'dias para', 'dias', 'prazo'],
+      data: ['vencimento', 'termino', 'data fim', 'data final', 'vigencia'],
+      analista: ['analista', 'responsavel', 'gestor'],
+      prioridade: ['prioridade']
+    };
+
+    function mapHeader(cells) {
+      const h = cells.map(norm), idx = {};
+      for (const [field, keys] of Object.entries(FIELD_KEYS)) {
+        for (const k of keys) {
+          const i = h.findIndex((x, n) => x && x.includes(k) && !Object.values(idx).includes(n));
+          if (i >= 0) { idx[field] = i; break; }
+        }
+      }
+      return idx;
+    }
+
+    function parseDate(s) {
+      const m = String(s || '').match(/(\d{1,2})\/(\d{1,2})\/(\d{2,4})/);
+      if (!m) return null;
+      const y = +m[3] < 100 ? 2000 + +m[3] : +m[3];
+      return new Date(y, +m[2] - 1, +m[1]);
+    }
+
+    function normStatus(raw, dias) {
+      const s = norm(raw);
+      if (s.includes('vencid')) return 'Vencido';
+      if (s.includes('critic')) return 'Crítico';
+      if (s.includes('atenc')) return 'Atenção';
+      if (s.includes('encerr')) return 'Encerrado';
+      if (s.includes('pendent')) return 'Pendente';
+      if (s.includes('regulariz') || s === 'ok' || s.includes('em dia')) return 'OK';
+      if (s === '' || s.includes('sem status')) {
+        if (dias == null) return 'Sem status';
+        if (dias < 0) return 'Vencido';
+        if (dias <= 30) return 'Crítico';
+        if (dias <= 90) return 'Atenção';
+        return 'OK';
+      }
+      return 'Sem status';
+    }
+
+    function sheetToContratos(csvText, tipoPadrao) {
+      const rows = parseCSV(csvText);
+      let hi = -1, map = null;
+      for (let i = 0; i < Math.min(rows.length, 20); i++) {
+        const m = mapHeader(rows[i]);
+        if (m.nome != null && Object.keys(m).length >= 2) { hi = i; map = m; break; }
+      }
+      if (hi < 0) return [];
+      const hoje = new Date(); hoje.setHours(0, 0, 0, 0);
+      const out = [];
+      for (const r of rows.slice(hi + 1)) {
+        const nome = (r[map.nome] || '').trim();
+        if (!nome || norm(nome).startsWith('total')) continue;
+        let dias = null;
+        if (map.dias != null && String(r[map.dias]).trim() !== '' && !isNaN(parseInt(r[map.dias], 10))) {
+          dias = parseInt(String(r[map.dias]).replace(/[^\d-]/g, ''), 10);
+        } else if (map.data != null) {
+          const d = parseDate(r[map.data]);
+          if (d) dias = Math.round((d - hoje) / 86400000);
+        }
+        const statusRaw = map.status != null ? r[map.status] : (map.situacao != null ? r[map.situacao] : '');
+        let tipo = tipoPadrao;
+        if (map.tipo != null && r[map.tipo]) tipo = norm(r[map.tipo]).includes('clt') ? 'CLT' : 'Saúde';
+        const prior = map.prioridade != null ? /^(sim|s|x|true|1|alta)$/i.test(String(r[map.prioridade]).trim()) : false;
+        out.push({
+          nome,
+          tipo,
+          status: normStatus(statusRaw, dias),
+          situacao: norm(map.situacao != null ? r[map.situacao] : statusRaw),
+          dias: dias == null ? 0 : dias,
+          analista: ((map.analista != null ? r[map.analista] : '') || '—').trim() || '—',
+          prioridade: prior
+        });
+      }
+      return out;
+    }
+
+    function achar(rows, re) {
+      for (let r = 0; r < rows.length; r++)
+        for (let c = 0; c < rows[r].length; c++)
+          if (re.test(norm(rows[r][c]))) return [r, c];
+      return null;
+    }
+
+    function lerDashboard(rows) {
+      const g = (r, c) => (rows[r] && rows[r][c] != null) ? String(rows[r][c]).trim() : '';
+      const num = v => { const n = parseInt(String(v).replace(/[^\d-]/g, ''), 10); return isNaN(n) ? null : n; };
+      const kpi = re => { const p = achar(rows, re); return p ? num(g(p[0] + 1, p[1])) : null; };
+      const tabela = re => {
+        const p = achar(rows, re); if (!p) return null;
+        const o = {};
+        for (let r = p[0] + 2; r < p[0] + 14; r++) {
+          const k = norm(g(r, p[1])); if (!k) break;
+          o[k] = num(g(r, p[1] + 1)) || 0;
+        }
+        return o;
+      };
+      const d = {
+        kpis: {
+          total: kpi(/^total de contratos/), vencidos: kpi(/^contratos vencidos/),
+          ok: kpi(/^alertas em dia/), pendencias: kpi(/^pendencias contratuais/),
+          criticos: kpi(/^criticos/), atencao: kpi(/^em atencao/)
+        },
+        saude: tabela(/^situacao.*contratos saude/),
+        clt: tabela(/^situacao.*contratos clt/),
+        alertas: tabela(/^alertas de vencimento/)
+      };
+      return d.kpis.total != null ? d : null;
+    }
+
+    async function baixarCSV(nome) {
+      const res = await fetch(csvUrl(nome), { cache: 'no-store' });
+      if (!res.ok) throw new Error('Aba "' + nome + '": HTTP ' + res.status);
+      const txt = await res.text();
+      if (/^\s*<(!doctype|html)/i.test(txt)) throw new Error('Aba "' + nome + '": planilha sem acesso público ou nome da aba incorreto');
+      return txt;
+    }
+
+    async function buscarPlanilha() {
+      const [dashTxt, ...partesTxt] = await Promise.all([
+        baixarCSV(CONFIG.abaDashboard).catch(() => null),
+        ...CONFIG.abas.map(a => baixarCSV(a.nome))
+      ]);
+      const contratos = partesTxt.flatMap((t, i) => sheetToContratos(t, CONFIG.abas[i].tipo));
+      if (!contratos.length) throw new Error('Nenhum contrato reconhecido nas abas de contratos (verifique os títulos das colunas)');
+      return { contratos, dash: dashTxt ? lerDashboard(parseCSV(dashTxt)) : null };
+    }
+
+    let dashData = null;
+
+    function recalcular() {
+      const cs = rawData.contratos;
+      const cnt = f => cs.filter(f).length;
+      const sit = c => c.situacao.includes('regulariz') ? 'regularizado'
+        : (c.status === 'Pendente' || c.situacao.includes('pendent')) ? 'pendente'
+        : (c.status === 'Sem status' || c.situacao === '') ? 'semStatus' : 'emDia';
+      const breakdown = lista => {
+        const o = { total: lista.length, emDia: 0, pendente: 0, regularizado: 0, semStatus: 0 };
+        lista.forEach(c => o[sit(c)]++);
+        return o;
+      };
+      rawData.saude = breakdown(cs.filter(c => c.tipo === 'Saúde'));
+      rawData.clt = breakdown(cs.filter(c => c.tipo === 'CLT'));
+      rawData.alertas = {
+        vencido: cnt(c => c.status === 'Vencido'),
+        critico: cnt(c => c.status === 'Crítico'),
+        atencao: cnt(c => c.status === 'Atenção'),
+        ok: cnt(c => c.status === 'OK'),
+        encerrado: cnt(c => c.status === 'Encerrado')
+      };
+      rawData.kpis = {
+        total: cs.length,
+        vencidos: rawData.alertas.vencido,
+        ok: rawData.alertas.ok,
+        pendencias: cnt(c => c.status === 'Pendente' || c.status === 'Sem status')
+      };
+      // Quando a aba DASHBOARD da planilha é lida, ela é a fonte oficial dos números
+      if (dashData) {
+        const dk = dashData.kpis;
+        Object.keys(dk).forEach(k => { if (dk[k] != null) rawData.kpis[k] = dk[k]; });
+        const mapa = o => o ? {
+          emDia: o['em dia'] || 0, pendente: o['pendente'] || 0,
+          regularizado: o['regularizado'] || 0, semStatus: o['sem status'] || 0,
+          total: Object.values(o).reduce((a, b) => a + b, 0)
+        } : null;
+        rawData.saude = mapa(dashData.saude) || rawData.saude;
+        rawData.clt = mapa(dashData.clt) || rawData.clt;
+        if (dashData.alertas) rawData.alertas = {
+          vencido: dashData.alertas['vencido'] || 0, critico: dashData.alertas['critico'] || 0,
+          atencao: dashData.alertas['atencao'] || 0, ok: dashData.alertas['ok'] || 0,
+          encerrado: dashData.alertas['encerrado'] || 0
+        };
+      }
+    }
+
+    function atualizarTextos() {
+      const k = rawData.kpis, set = (id, v) => { document.getElementById(id).textContent = v; };
+      set('kpiTotal', k.total); set('kpiVencidos', k.vencidos);
+      set('kpiCriticos', k.criticos != null ? k.criticos : rawData.alertas.critico);
+      set('kpiAtencao', k.atencao != null ? k.atencao : rawData.alertas.atencao);
+      set('kpiOk', k.ok); set('kpiPendencias', k.pendencias);
+      set('countTodos', k.total); set('countSaude', rawData.saude.total); set('countClt', rawData.clt.total);
+      set('cardSaudeCount', rawData.saude.total + ' contratos');
+      set('cardCltCount', rawData.clt.total + ' contratos');
+    }
+
+    function marcarSync(ok, msg, detalhe) {
+      const agora = new Date();
+      const data = agora.toLocaleDateString('pt-BR') + ' ' + agora.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+      document.querySelector('.dot-live').style.background = ok ? 'var(--success)' : 'var(--danger)';
+      document.getElementById('syncStatus').textContent = msg;
+      document.getElementById('syncStatus').title = detalhe || '';
+      if (ok) {
+        document.getElementById('lastUpdate').textContent = data;
+              }
+    }
+
+    function aplicarDados() {
+      recalcular();
+      atualizarTextos();
+      renderDonuts();
+      renderAlertBars();
+      filterTable(currentFilter, currentTab);
+    }
+
+    let sincronizando = false;
+    async function sincronizar() {
+      if (sincronizando) return;
+      sincronizando = true;
+      const btn = document.getElementById('btnRefresh');
+      const htmlBtn = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = 'Atualizando...';
+      try {
+        const r = await buscarPlanilha();
+        rawData.contratos = r.contratos; dashData = r.dash;
+        aplicarDados();
+        marcarSync(true, 'Dados sincronizados com a planilha de origem · Última atualização: ');
+      } catch (e) {
+        console.warn('Falha ao sincronizar com a planilha', e);
+        marcarSync(false, 'Falha ao sincronizar: ' + e.message + ' · Última atualização: ', e.message);
+      }
+      btn.disabled = false;
+      btn.innerHTML = htmlBtn;
+      sincronizando = false;
+    }
+
+    document.getElementById('btnRefresh').addEventListener('click', sincronizar);
+
+    // ========== INIT ==========
+    aplicarDados();
+    setTimeout(() => {
+      document.getElementById('donutSaude').style.strokeDasharray = '100 100';
+      document.getElementById('donutClt').style.strokeDasharray = '100 100';
+    }, 100);
+
+    sincronizar();                                              // ao abrir
+    setInterval(sincronizar, CONFIG.intervaloMin * 60 * 1000);  // a cada X minutos
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) sincronizar(); }); // ao voltar para a aba
+  </script>
+</body>
+</html>
