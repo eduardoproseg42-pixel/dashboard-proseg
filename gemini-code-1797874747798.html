@@ -1,0 +1,2610 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark" data-company="all">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard Executivo — PROSEG &amp; PROSERVICE</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    /* ==========================================================================
+       1. DESIGN TOKENS — Padrão SaaS Dark & Neon Lime
+       ========================================================================== */
+    :root {
+      --lime: #B4F43B;
+      --lime-hover: #C5F862;
+      --lime-soft: rgba(180, 244, 59, 0.14);
+      --lime-text: #0B1006;
+
+      --emerald: #22C55E;
+      --emerald-soft: rgba(34, 197, 94, 0.15);
+      --amber: #F59E0B;
+      --amber-soft: rgba(245, 158, 11, 0.15);
+      --orange: #FB923C;
+      --orange-soft: rgba(251, 146, 60, 0.15);
+      --danger: #F87171;
+      --danger-soft: rgba(239, 68, 68, 0.16);
+      --cyan: #38BDF8;
+      --cyan-soft: rgba(56, 189, 248, 0.14);
+      --purple: #A78BFA;
+      --purple-soft: rgba(167, 139, 250, 0.15);
+
+      --bg-app: #0E1116;
+      --bg-sidebar: #13171E;
+      --bg-main: #151A22;
+      --surface: #1B212B;
+      --surface-2: #222936;
+      --surface-hover: #273040;
+
+      --border: rgba(255, 255, 255, 0.07);
+      --border-strong: rgba(255, 255, 255, 0.14);
+
+      --text: #F3F6FA;
+      --text-secondary: #94A3B8;
+      --text-muted: #64748B;
+
+      --radius-xl: 20px;
+      --radius-lg: 16px;
+      --radius: 13px;
+      --radius-sm: 9px;
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    html[data-theme="light"] {
+      --lime: #65A30D;
+      --lime-hover: #4D7C0F;
+      --lime-soft: rgba(101, 163, 13, 0.13);
+      --lime-text: #FFFFFF;
+
+      --emerald: #15803D;
+      --emerald-soft: rgba(21, 128, 61, 0.12);
+      --amber: #B45309;
+      --amber-soft: rgba(217, 119, 6, 0.12);
+      --orange: #C2410C;
+      --orange-soft: rgba(234, 88, 12, 0.12);
+      --danger: #B91C1C;
+      --danger-soft: rgba(220, 38, 38, 0.11);
+      --cyan: #0284C7;
+      --cyan-soft: rgba(2, 132, 199, 0.11);
+      --purple: #6D28D9;
+      --purple-soft: rgba(109, 40, 217, 0.11);
+
+      --bg-app: #E2E8F0;
+      --bg-sidebar: #F8FAFC;
+      --bg-main: #F1F5F9;
+      --surface: #FFFFFF;
+      --surface-2: #F8FAFC;
+      --surface-hover: #EFF6FF;
+
+      --border: rgba(15, 23, 42, 0.08);
+      --border-strong: rgba(15, 23, 42, 0.16);
+
+      --text: #0F172A;
+      --text-secondary: #475569;
+      --text-muted: #64748B;
+      --shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+    }
+
+    /* Identidade dinâmica quando filtra PROSERVICE (Azul) */
+    html[data-company="proservice"] {
+      --lime: #38BDF8;
+      --lime-hover: #7DD3FC;
+      --lime-soft: rgba(56, 189, 248, 0.15);
+      --lime-text: #04131D;
+    }
+
+    /* ==========================================================================
+       2. RESET & BASE
+       ========================================================================== */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: var(--bg-app);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    h1, h2, h3, h4, .num {
+      font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+      font-variant-numeric: tabular-nums;
+    }
+
+    button, input, select { font-family: inherit; color: inherit; }
+    :focus-visible { outline: 2px solid var(--lime); outline-offset: 2px; }
+
+    /* ==========================================================================
+       3. APP SHELL DE 3 COLUNAS (SIDEBAR ESQ + WORKSPACE + PAINEL DIREITO)
+       ========================================================================== */
+    .app-shell {
+      display: grid;
+      grid-template-columns: 248px minmax(0, 1fr) 306px;
+      min-height: 100vh;
+      max-width: 1920px;
+      margin: 0 auto;
+      background: var(--bg-main);
+    }
+
+    /* ---------- SIDEBAR ESQUERDA ---------- */
+    .sidebar-left {
+      background: var(--bg-sidebar);
+      border-right: 1px solid var(--border);
+      padding: 20px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+      scrollbar-width: none;
+    }
+    .sidebar-left::-webkit-scrollbar { display: none; }
+
+    .brand-header {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 4px 6px;
+    }
+    .brand-mark {
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
+      background: var(--lime);
+      color: var(--lime-text);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      flex-shrink: 0;
+      box-shadow: 0 4px 16px color-mix(in srgb, var(--lime) 30%, transparent);
+    }
+    .brand-title {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 0.86rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      line-height: 1.2;
+    }
+    .brand-subtitle {
+      font-size: 0.68rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .user-profile {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+    .user-avatar {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--lime), var(--emerald));
+      color: #091105;
+      font-size: 0.7rem;
+      font-weight: 800;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .user-meta { min-width: 0; }
+    .user-meta strong { display: block; font-size: 0.78rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .user-meta span { display: block; font-size: 0.67rem; color: var(--text-muted); }
+
+    .sidebar-search {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .sidebar-search svg {
+      position: absolute;
+      left: 11px;
+      width: 14px;
+      height: 14px;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+    .sidebar-search input {
+      width: 100%;
+      padding: 8px 38px 8px 32px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 0.78rem;
+      color: var(--text);
+      transition: border-color 160ms var(--ease);
+    }
+    .sidebar-search input::placeholder { color: var(--text-muted); }
+    .sidebar-search input:focus { outline: none; border-color: var(--lime); }
+    .kbd-hint {
+      position: absolute;
+      right: 8px;
+      font-size: 0.62rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 1px 5px;
+      border-radius: 5px;
+      pointer-events: none;
+    }
+
+    .nav-group { display: flex; flex-direction: column; gap: 3px; }
+    .nav-group-label {
+      font-size: 0.64rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      padding: 4px 10px 6px;
+    }
+
+    .nav-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 0.81rem;
+      font-weight: 500;
+      cursor: pointer;
+      text-align: left;
+      text-decoration: none;
+      transition: all 160ms var(--ease);
+    }
+    .nav-btn-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .nav-btn svg { width: 16px; height: 16px; flex-shrink: 0; opacity: 0.85; }
+    .nav-btn:hover {
+      background: var(--surface);
+      color: var(--text);
+    }
+    .nav-btn.active {
+      background: var(--lime);
+      color: var(--lime-text);
+      font-weight: 700;
+      box-shadow: 0 4px 16px color-mix(in srgb, var(--lime) 24%, transparent);
+    }
+    .nav-btn.active svg { opacity: 1; }
+    .nav-pill-count {
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 1px 7px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.07);
+      color: var(--text-secondary);
+    }
+    .nav-btn.active .nav-pill-count {
+      background: rgba(0, 0, 0, 0.16);
+      color: var(--lime-text);
+    }
+
+    .sidebar-footer {
+      margin-top: auto;
+      padding: 12px 10px 4px;
+      border-top: 1px solid var(--border);
+      font-size: 0.69rem;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .sync-dot-row { display: flex; align-items: center; gap: 7px; color: var(--text-secondary); font-weight: 500; }
+    .dot-live {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--emerald);
+      box-shadow: 0 0 0 3px var(--emerald-soft);
+      flex-shrink: 0;
+    }
+
+    /* ---------- COLUNA CENTRAL (WORKSPACE) ---------- */
+    .main-workspace {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .topbar {
+      height: 60px;
+      padding: 0 26px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: color-mix(in srgb, var(--bg-main) 88%, transparent);
+      backdrop-filter: blur(12px);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+
+    .topbar-left { display: flex; align-items: center; gap: 10px; font-size: 0.8rem; color: var(--text-muted); }
+    .mobile-menu-btn {
+      display: none;
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      place-items: center;
+      cursor: pointer;
+    }
+    .breadcrumb-current { color: var(--text); font-weight: 600; }
+
+    .topbar-right { display: flex; align-items: center; gap: 8px; }
+
+    .company-pills {
+      display: inline-flex;
+      padding: 3px;
+      border-radius: 9px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      gap: 2px;
+    }
+    .company-pills button {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 0.73rem;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 150ms var(--ease);
+    }
+    .company-pills button:hover { color: var(--text); }
+    .company-pills button[aria-pressed="true"] {
+      background: var(--lime);
+      color: var(--lime-text);
+      font-weight: 700;
+    }
+
+    .icon-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-secondary);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: all 150ms var(--ease);
+    }
+    .icon-btn:hover { color: var(--text); border-color: var(--border-strong); background: var(--surface-2); }
+    .icon-btn svg { width: 16px; height: 16px; }
+
+    .workspace-body {
+      padding: 22px 26px 36px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .section-head-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .section-head-row h1 {
+      font-size: 1.3rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .head-controls { display: flex; align-items: center; gap: 8px; }
+    .ghost-select {
+      padding: 6px 28px 6px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background-color: var(--surface);
+      color: var(--text-secondary);
+      font-size: 0.76rem;
+      font-weight: 500;
+      cursor: pointer;
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='13' height='13' viewBox='0 0 24 24' fill='none' stroke='%2394A3B8' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 8px center;
+    }
+
+    /* ---------- 4 CARDS TOPO (KPIs) ---------- */
+    .top-kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px 18px 16px;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      transition: transform 180ms var(--ease), border-color 180ms var(--ease), background 180ms var(--ease);
+    }
+    .kpi-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--border-strong);
+      background: var(--surface-2);
+    }
+    .kpi-card.active {
+      border-color: var(--lime);
+      box-shadow: 0 0 0 1px var(--lime);
+    }
+
+    .kpi-title {
+      font-size: 0.76rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+    }
+    .kpi-main-row {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .kpi-big {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 1.75rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.05;
+    }
+    .kpi-sub {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+    .trend-up { color: var(--lime); font-weight: 600; }
+    .trend-warn { color: var(--amber); font-weight: 600; }
+    .trend-danger { color: var(--danger); font-weight: 600; }
+
+    /* Gauge semicircular (Card 3 - Conformidade) */
+    .semi-gauge {
+      width: 68px;
+      height: 38px;
+      flex-shrink: 0;
+    }
+
+    /* ---------- BENTO GRID INTERMEDIÁRIO (DONUT OVERVIEW + STACK OPERACIONAL) ---------- */
+    .bento-middle {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 14px;
+    }
+
+    .bento-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .card-header h2 {
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+    .card-menu-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      font-size: 0.71rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 150ms var(--ease);
+    }
+    .card-menu-btn:hover { color: var(--text); border-color: var(--lime); }
+
+    .overview-body {
+      display: grid;
+      grid-template-columns: 164px minmax(0, 1fr);
+      align-items: center;
+      gap: 24px;
+    }
+
+    .overview-donut {
+      position: relative;
+      width: 164px;
+      height: 164px;
+      margin: 0 auto;
+    }
+    .overview-donut svg {
+      width: 100%;
+      height: 100%;
+      transform: rotate(-90deg);
+    }
+    .overview-donut-center {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+    .overview-donut-center strong {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 1.6rem;
+      font-weight: 800;
+      line-height: 1.05;
+    }
+    .overview-donut-center span {
+      font-size: 0.7rem;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .overview-metrics {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .highlight-stat-box {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+    .highlight-stat-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: var(--lime-soft);
+      color: var(--lime);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+    .highlight-stat-copy span { display: block; font-size: 0.73rem; color: var(--text-secondary); }
+    .highlight-stat-copy strong { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 1.25rem; font-weight: 800; }
+
+    .overview-legend-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px 18px;
+    }
+    .ov-legend-item {
+      cursor: pointer;
+      padding: 6px 8px;
+      margin: -6px -8px;
+      border-radius: 8px;
+      transition: background 150ms var(--ease);
+    }
+    .ov-legend-item:hover { background: var(--surface-2); }
+    .ov-legend-top {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+      margin-bottom: 3px;
+    }
+    .ov-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+    .ov-legend-val {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 1.02rem;
+      font-weight: 700;
+      padding-left: 15px;
+    }
+
+    /* Coluna direita do Bento: 2 Mini Cards no topo + Card Gráfico de Área embaixo */
+    .bento-right-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .mini-cards-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    .mini-stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      cursor: pointer;
+      transition: transform 180ms var(--ease), border-color 180ms var(--ease);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .mini-stat-card:hover { transform: translateY(-2px); border-color: var(--lime); }
+    .mini-stat-card.active { border-color: var(--lime); box-shadow: 0 0 0 1px var(--lime); }
+
+    .mini-badge-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: var(--lime);
+      color: var(--lime-text);
+      display: grid;
+      place-items: center;
+    }
+    .mini-badge-icon svg { width: 15px; height: 15px; stroke-width: 2.3; }
+    .mini-stat-label { font-size: 0.74rem; color: var(--text-secondary); }
+    .mini-stat-val-row { display: flex; align-items: baseline; gap: 7px; }
+    .mini-stat-val-row strong { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 1.3rem; font-weight: 800; }
+    .mini-stat-val-row span { font-size: 0.7rem; font-weight: 700; }
+    .mini-stat-foot { font-size: 0.69rem; color: var(--text-muted); }
+
+    .area-chart-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px 18px 14px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      overflow: hidden;
+    }
+    .area-chart-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .area-chart-top h3 { font-size: 0.88rem; font-weight: 700; }
+    .area-chart-top p { font-size: 0.71rem; color: var(--text-muted); margin-top: 2px; }
+
+    .risk-pills-mini { display: flex; gap: 5px; flex-wrap: wrap; }
+    .risk-pill-btn {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 150ms var(--ease);
+    }
+    .risk-pill-btn.alto { color: var(--danger); }
+    .risk-pill-btn.medio { color: var(--amber); }
+    .risk-pill-btn.baixo { color: var(--emerald); }
+    .risk-pill-btn:hover, .risk-pill-btn.active {
+      border-color: currentColor;
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .area-svg-wrap {
+      margin: 10px -18px -14px;
+      height: 82px;
+    }
+    .area-svg-wrap svg { width: 100%; height: 100%; display: block; }
+
+    /* ---------- GAVETA EXPANSÍVEL (INSPEÇÃO DE FARDAMENTO & PENDÊNCIAS DE RISCO) ---------- */
+    .inspector-drawer {
+      background: var(--surface);
+      border: 1px solid var(--lime);
+      border-radius: var(--radius-lg);
+      padding: 18px 20px;
+      box-shadow: var(--shadow);
+    }
+    .inspector-drawer[hidden] { display: none; }
+    .inspector-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 12px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .inspector-head h3 { font-size: 0.95rem; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+    .inspector-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip-btn {
+      padding: 5px 11px;
+      border-radius: 99px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text-secondary);
+      font-size: 0.72rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .chip-btn.active { background: var(--lime); color: var(--lime-text); border-color: var(--lime); font-weight: 700; }
+
+    .inspector-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 360px;
+      overflow-y: auto;
+      padding-right: 4px;
+      scrollbar-width: thin;
+      scrollbar-color: var(--border-strong) transparent;
+    }
+    .insp-item {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .insp-item-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      cursor: pointer;
+    }
+    .insp-title { font-weight: 700; font-size: 0.83rem; display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
+    .insp-sub { font-size: 0.73rem; color: var(--text-secondary); margin-top: 2px; }
+    .insp-pends {
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .insp-pends[hidden] { display: none; }
+    .pend-row {
+      padding: 7px 10px;
+      border-radius: 7px;
+      background: var(--surface);
+      border-left: 3px solid var(--amber);
+      font-size: 0.75rem;
+    }
+    .pend-row.alta { border-left-color: var(--danger); }
+    .pend-row.ok { border-left-color: var(--emerald); color: var(--emerald); }
+
+    /* ---------- TABELA DE CONTRATOS (ESTILO CUSTOMER LIST) ---------- */
+    .table-section-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px 22px;
+    }
+
+    .table-head-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .table-head-left { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+    .table-head-left h2 { font-size: 1.02rem; font-weight: 700; }
+
+    .regime-tabs {
+      display: inline-flex;
+      padding: 3px;
+      border-radius: 9px;
+      background: var(--bg-main);
+      border: 1px solid var(--border);
+      gap: 2px;
+    }
+    .regime-tab {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 5px 11px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 150ms var(--ease);
+    }
+    .regime-tab.active {
+      background: var(--lime);
+      color: var(--lime-text);
+      font-weight: 700;
+    }
+
+    .table-filters-right { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .status-summary { font-size: 0.74rem; color: var(--text-muted); }
+
+    .table-scroll {
+      overflow-x: auto;
+      max-height: 520px;
+      overflow-y: auto;
+      scrollbar-width: thin;
+      scrollbar-color: var(--border-strong) transparent;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 0.81rem; }
+    thead { position: sticky; top: 0; z-index: 5; background: var(--surface); }
+    th {
+      text-align: left;
+      padding: 11px 12px;
+      font-size: 0.71rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    td {
+      padding: 12px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+    tbody tr { transition: background 140ms var(--ease); }
+    tbody tr:hover { background: var(--surface-2); }
+    tbody tr:last-child td { border-bottom: none; }
+
+    .contract-cell-title { font-weight: 600; color: var(--text); line-height: 1.3; }
+    .contract-cell-sub { font-size: 0.72rem; color: var(--text-muted); margin-top: 2px; max-width: 260px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 9px;
+      border-radius: 99px;
+      font-size: 0.7rem;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .pill-ok       { background: var(--emerald-soft); color: var(--emerald); }
+    .pill-vencido  { background: var(--danger-soft);  color: var(--danger); }
+    .pill-critico  { background: var(--orange-soft);  color: var(--orange); }
+    .pill-atencao  { background: var(--amber-soft);   color: var(--amber); }
+    .pill-muted    { background: rgba(148,163,184,0.13); color: var(--text-secondary); }
+    .pill-proseg   { background: var(--emerald-soft); color: var(--emerald); }
+    .pill-proserv  { background: var(--cyan-soft);    color: var(--cyan); }
+
+    .days-val { font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 700; font-size: 0.82rem; }
+    .days-val.pos  { color: var(--emerald); }
+    .days-val.warn { color: var(--amber); }
+    .days-val.crit { color: var(--orange); }
+    .days-val.neg  { color: var(--danger); }
+
+    .analyst-cell { display: flex; align-items: center; gap: 9px; }
+    .analyst-avatar {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-size: 0.67rem;
+      font-weight: 800;
+      background: var(--surface-2);
+      border: 1px solid var(--border-strong);
+      color: var(--lime);
+      flex-shrink: 0;
+    }
+
+    /* Módulos Financeiro e Jurídico compactos */
+    .modules-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    .module-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px 20px;
+    }
+    .module-box h3 { font-size: 0.92rem; font-weight: 700; margin-bottom: 6px; display: flex; align-items: center; justify-content: space-between; }
+    .module-tag { font-size: 0.64rem; text-transform: uppercase; letter-spacing: 0.06em; padding: 2px 8px; border-radius: 99px; background: var(--lime-soft); color: var(--lime); }
+    .module-box p { font-size: 0.77rem; color: var(--text-secondary); line-height: 1.55; }
+
+    /* ---------- SIDEBAR DIREITA (NOTIFICAÇÕES, ATIVIDADES, ANALISTAS & CARD VERDE) ---------- */
+    .sidebar-right {
+      background: var(--bg-sidebar);
+      border-left: 1px solid var(--border);
+      padding: 20px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+      scrollbar-width: thin;
+      scrollbar-color: var(--border-strong) transparent;
+    }
+
+    .rail-block h3 {
+      font-size: 0.88rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .feed-list { display: flex; flex-direction: column; gap: 10px; }
+    .feed-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 8px 9px;
+      margin: 0 -9px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: background 150ms var(--ease);
+    }
+    .feed-item:hover { background: var(--surface); }
+    .feed-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      font-size: 0.75rem;
+    }
+    .feed-icon.danger  { background: var(--danger-soft);  color: var(--danger); }
+    .feed-icon.warning { background: var(--amber-soft);   color: var(--amber); }
+    .feed-icon.lime    { background: var(--lime-soft);    color: var(--lime); }
+    .feed-icon.cyan    { background: var(--cyan-soft);    color: var(--cyan); }
+
+    .feed-copy { min-width: 0; flex: 1; }
+    .feed-copy strong { display: block; font-size: 0.77rem; font-weight: 600; color: var(--text); line-height: 1.3; }
+    .feed-copy span { display: block; font-size: 0.68rem; color: var(--text-muted); margin-top: 2px; }
+
+    /* Contatos dos Analistas (com destaque neon quando selecionado, igual à imagem) */
+    .analysts-list { display: flex; flex-direction: column; gap: 5px; }
+    .analyst-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 7px 10px;
+      border-radius: 10px;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      width: 100%;
+      text-align: left;
+      transition: all 150ms var(--ease);
+    }
+    .analyst-item:hover { background: var(--surface); }
+    .analyst-item.active {
+      background: var(--lime);
+      color: var(--lime-text);
+      font-weight: 700;
+      box-shadow: 0 4px 14px color-mix(in srgb, var(--lime) 25%, transparent);
+    }
+    .analyst-item-left { display: flex; align-items: center; gap: 9px; min-width: 0; }
+    .analyst-item-name { font-size: 0.79rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .analyst-item.active .analyst-avatar {
+      background: rgba(0, 0, 0, 0.18);
+      color: var(--lime-text);
+      border-color: transparent;
+    }
+    .analyst-count-tag {
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 99px;
+      background: var(--surface);
+      color: var(--text-secondary);
+    }
+    .analyst-item.active .analyst-count-tag {
+      background: rgba(0, 0, 0, 0.16);
+      color: var(--lime-text);
+    }
+
+    /* Card Verde Gradiente (Estilo "Premium Plane / Relatório Executivo" da referência) */
+    .promo-action-card {
+      margin-top: auto;
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      background: linear-gradient(145deg, rgba(34, 197, 94, 0.24) 0%, rgba(180, 244, 59, 0.16) 55%, var(--surface) 100%);
+      border: 1px solid color-mix(in srgb, var(--lime) 35%, transparent);
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+    .promo-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      align-self: flex-start;
+      padding: 3px 9px;
+      border-radius: 99px;
+      background: rgba(0, 0, 0, 0.28);
+      color: var(--lime);
+      font-size: 0.66rem;
+      font-weight: 700;
+    }
+    .promo-stat {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+    }
+    .promo-stat strong { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 1.65rem; font-weight: 800; }
+    .promo-stat span { font-size: 0.7rem; color: var(--text-secondary); line-height: 1.25; }
+    .promo-desc { font-size: 0.75rem; color: var(--text-secondary); line-height: 1.45; }
+    .promo-actions { display: flex; gap: 7px; }
+    .btn-lime {
+      flex: 1;
+      padding: 9px 13px;
+      border-radius: 99px;
+      border: none;
+      background: var(--lime);
+      color: var(--lime-text);
+      font-size: 0.77rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 150ms var(--ease), transform 150ms var(--ease);
+    }
+    .btn-lime:hover { background: var(--lime-hover); transform: translateY(-1px); }
+    .btn-circle-dark {
+      width: 35px;
+      height: 35px;
+      border-radius: 50%;
+      border: 1px solid var(--border-strong);
+      background: rgba(0, 0, 0, 0.25);
+      color: var(--text);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+    }
+    .btn-circle-dark:hover { border-color: var(--lime); color: var(--lime); }
+
+    /* ==========================================================================
+       4. RESPONSIVIDADE & PRINT PDF
+       ========================================================================== */
+    @media (max-width: 1320px) {
+      .app-shell { grid-template-columns: 236px minmax(0, 1fr); }
+      .sidebar-right {
+        grid-column: 2;
+        position: static;
+        height: auto;
+        border-left: none;
+        border-top: 1px solid var(--border);
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 1040px) {
+      .top-kpi-grid { grid-template-columns: repeat(2, 1fr); }
+      .bento-middle, .modules-row { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 860px) {
+      .app-shell { grid-template-columns: 1fr; }
+      .mobile-menu-btn { display: grid; }
+      .sidebar-left {
+        position: fixed;
+        left: 0; top: 0; bottom: 0;
+        width: 260px;
+        z-index: 90;
+        transform: translateX(-100%);
+        transition: transform 240ms var(--ease);
+        box-shadow: var(--shadow);
+      }
+      .sidebar-left.open { transform: translateX(0); }
+      .sidebar-right { grid-column: 1; grid-template-columns: 1fr; }
+      .overview-body { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 540px) {
+      .top-kpi-grid, .mini-cards-row { grid-template-columns: 1fr; }
+      .workspace-body { padding: 16px; }
+      .topbar { padding: 0 16px; }
+      .company-pills { display: none; }
+    }
+
+    @media print {
+      body, .app-shell, .main-workspace { background: #FFF !important; color: #000 !important; display: block !important; }
+      .sidebar-left, .sidebar-right, .topbar, .inspector-drawer { display: none !important; }
+      .kpi-card, .bento-card, .mini-stat-card, .area-chart-card, .table-section-card, .module-box {
+        border: 1px solid #CBD5E1 !important; background: #FFF !important; color: #000 !important; break-inside: avoid; margin-bottom: 12px;
+      }
+      .table-scroll { max-height: none !important; overflow: visible !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- ==================== SIDEBAR ESQUERDA ==================== -->
+    <aside class="sidebar-left" id="sidebarLeft" aria-label="Menu principal">
+      <div class="brand-header">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        </div>
+        <div>
+          <div class="brand-title">PROSEG &amp; PROSERVICE</div>
+          <div class="brand-subtitle">Painel Executivo Unificado</div>
+        </div>
+      </div>
+
+      <div class="user-profile">
+        <div class="user-avatar">DE</div>
+        <div class="user-meta">
+          <strong>Diretoria Executiva</strong>
+          <span id="sidebarCompanyLabel">Visão Consolidada</span>
+        </div>
+      </div>
+
+      <label class="sidebar-search" aria-label="Buscar contrato">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="search" id="globalSearch" placeholder="Buscar contrato..." />
+        <span class="kbd-hint">⌘K</span>
+      </label>
+
+      <div class="nav-group">
+        <div class="nav-group-label">Dashboards</div>
+        <button type="button" class="nav-btn active" data-nav="overview">
+          <span class="nav-btn-left">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+            <span>Visão Geral</span>
+          </span>
+          <span class="nav-pill-count" id="navCountTotal">0</span>
+        </button>
+        <button type="button" class="nav-btn" data-nav="saude">
+          <span class="nav-btn-left">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+            <span>Contratos Saúde</span>
+          </span>
+          <span class="nav-pill-count" id="navCountSaude">0</span>
+        </button>
+        <button type="button" class="nav-btn" data-nav="clt">
+          <span class="nav-btn-left">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+            <span>Contratos CLT</span>
+          </span>
+          <span class="nav-pill-count" id="navCountClt">0</span>
+        </button>
+        <button type="button" class="nav-btn" data-nav="fardamento">
+          <span class="nav-btn-left">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z"/></svg>
+            <span>Controle Fardamento</span>
+          </span>
+          <span class="nav-pill-count" id="navCountFard">0</span>
+        </button>
+        <button type="button" class="nav-btn" data-nav="risco">
+          <span class="nav-btn-left">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+            <span>Mapa de Risco</span>
+          </span>
+          <span class="nav-pill-count" id="navCountRiscoAlto">0</span>
+        </button>
+      </div>
+
+      <div class="nav-group">
+        <div class="nav-group-label">Gestão &amp; Exportação</div>
+        <a class="nav-btn" href="#modulosExecutivos">
+          <span class="nav-btn-left">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+            <span>Financeiro &amp; Jurídico</span>
+          </span>
+        </a>
+        <button type="button" class="nav-btn" id="sideExportCsv">
+          <span class="nav-btn-left">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            <span>Exportar CSV</span>
+          </span>
+        </button>
+        <button type="button" class="nav-btn" id="sidePrintPdf">
+          <span class="nav-btn-left">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v8H6z"/></svg>
+            <span>Relatório PDF</span>
+          </span>
+        </button>
+      </div>
+
+      <div class="sidebar-footer">
+        <div class="sync-dot-row">
+          <span class="dot-live" id="syncDot"></span>
+          <span id="syncShortText">Google Sheets Ativo</span>
+        </div>
+        <div>Atualizado: <strong id="lastUpdate">—</strong></div>
+      </div>
+    </aside>
+
+    <!-- ==================== COLUNA CENTRAL (WORKSPACE) ==================== -->
+    <div class="main-workspace">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Abrir menu">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          </button>
+          <span>Dashboards</span>
+          <span>/</span>
+          <span class="breadcrumb-current" id="breadcrumbCurrent">Visão Geral</span>
+        </div>
+
+        <div class="topbar-right">
+          <div class="company-pills" role="group" aria-label="Filtrar por empresa">
+            <button type="button" data-company-choice="all" aria-pressed="true">Consolidado</button>
+            <button type="button" data-company-choice="proseg" aria-pressed="false">PROSEG</button>
+            <button type="button" data-company-choice="proservice" aria-pressed="false">PROSERVICE</button>
+          </div>
+
+          <button type="button" class="icon-btn" id="btnRefresh" title="Sincronizar com Google Sheets">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+          </button>
+          <button type="button" class="icon-btn" id="themeToggle" title="Alternar tema escuro/claro">
+            <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+            <svg class="icon-moon" style="display:none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <main class="workspace-body">
+        <!-- Título + Filtro rápido de Status -->
+        <div class="section-head-row">
+          <h1 id="workspaceTitle">Visão Geral</h1>
+          <div class="head-controls">
+            <select id="quickStatusSelect" class="ghost-select" aria-label="Filtrar por vigência">
+              <option value="all">Toda a carteira</option>
+              <option value="ok">Em dia (OK)</option>
+              <option value="vencido">Vencidos</option>
+              <option value="critico">Críticos (≤30 dias)</option>
+              <option value="atencao">Em atenção (31–90 dias)</option>
+              <option value="pendente">Sem data / Pendentes</option>
+              <option value="encerrado">Encerrados</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- 4 KPIs Superiores -->
+        <section class="top-kpi-grid" aria-label="Indicadores principais">
+          <div class="kpi-card active" data-kpi-filter="all" role="button" tabindex="0">
+            <div class="kpi-title">Total de Contratos</div>
+            <div class="kpi-main-row">
+              <div class="kpi-big" id="kpiTotal">0</div>
+            </div>
+            <div class="kpi-sub"><span class="trend-up">↗</span> <span id="kpiTotalSub">0 Saúde · 0 CLT</span></div>
+          </div>
+
+          <div class="kpi-card" data-kpi-filter="ok" role="button" tabindex="0">
+            <div class="kpi-title">Contratos em Dia (OK)</div>
+            <div class="kpi-main-row">
+              <div class="kpi-big" id="kpiOk">0</div>
+            </div>
+            <div class="kpi-sub"><span class="trend-up" id="kpiOkPct">0%</span> <span>dos contratos vigentes</span></div>
+          </div>
+
+          <div class="kpi-card" data-kpi-filter="conformidade" role="button" tabindex="0" title="Índice de conformidade da carteira ativa">
+            <div class="kpi-title">Índice de Conformidade</div>
+            <div class="kpi-main-row">
+              <div class="kpi-big" id="kpiScore">0%</div>
+              <svg class="semi-gauge" viewBox="0 0 80 44" aria-hidden="true">
+                <path d="M 8 38 A 32 32 0 0 1 72 38" fill="none" stroke="rgba(148,163,184,0.18)" stroke-width="7" stroke-linecap="round"/>
+                <path id="gaugeArc" d="M 8 38 A 32 32 0 0 1 72 38" fill="none" stroke="var(--lime)" stroke-width="7" stroke-linecap="round" stroke-dasharray="0 101"/>
+              </svg>
+            </div>
+            <div class="kpi-sub" id="kpiScoreSub">Meta executiva: ≥ 85%</div>
+          </div>
+
+          <div class="kpi-card" data-kpi-filter="urgente" role="button" tabindex="0" title="Filtrar contratos vencidos e críticos">
+            <div class="kpi-title">Vencidos / Críticos</div>
+            <div class="kpi-main-row">
+              <div class="kpi-big" id="kpiUrgentes">0</div>
+            </div>
+            <div class="kpi-sub"><span class="trend-danger" id="kpiUrgentesSub">0 vencidos · 0 ≤30d</span></div>
+          </div>
+        </section>
+
+        <!-- Bento Grid Intermediário: Visão Geral Donut + Mini Cards Fardamento/Pendências + Curva de Risco -->
+        <section class="bento-middle" aria-label="Análise da carteira">
+          <!-- Card Esquerdo: Donut Overview -->
+          <div class="bento-card">
+            <div class="card-header">
+              <h2>Visão Geral da Carteira</h2>
+              <button type="button" class="card-menu-btn" id="btnResetAll">Limpar filtros</button>
+            </div>
+
+            <div class="overview-body">
+              <div class="overview-donut">
+                <svg viewBox="0 0 36 36" id="mainDonutSvg">
+                  <circle cx="18" cy="18" r="15.2" fill="none" stroke="rgba(148,163,184,0.14)" stroke-width="4.4"/>
+                </svg>
+                <div class="overview-donut-center">
+                  <strong id="donutCenterVal">0</strong>
+                  <span id="donutCenterSub">Contratos</span>
+                </div>
+              </div>
+
+              <div class="overview-metrics">
+                <div class="highlight-stat-box">
+                  <div class="highlight-stat-icon">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                  </div>
+                  <div class="highlight-stat-copy">
+                    <span>Vigência Média da Carteira Ativa</span>
+                    <strong id="vigenciaMediaVal">—</strong>
+                  </div>
+                </div>
+
+                <div class="overview-legend-grid">
+                  <div class="ov-legend-item" data-ov-filter="saude" title="Filtrar Contratos Saúde">
+                    <div class="ov-legend-top"><span class="ov-dot" style="background:var(--lime)"></span><span>Contratos Saúde</span></div>
+                    <div class="ov-legend-val" id="ovSaudeVal">0</div>
+                  </div>
+                  <div class="ov-legend-item" data-ov-filter="clt" title="Filtrar Contratos CLT">
+                    <div class="ov-legend-top"><span class="ov-dot" style="background:var(--emerald)"></span><span>Contratos CLT</span></div>
+                    <div class="ov-legend-val" id="ovCltVal">0</div>
+                  </div>
+                  <div class="ov-legend-item" data-ov-filter="atencao_pend" title="Filtrar Atenção e Sem Data">
+                    <div class="ov-legend-top"><span class="ov-dot" style="background:var(--amber)"></span><span>Atenção / Sem Data</span></div>
+                    <div class="ov-legend-val" id="ovAtencaoVal">0</div>
+                  </div>
+                  <div class="ov-legend-item" data-ov-filter="urgente" title="Filtrar Vencidos e Críticos">
+                    <div class="ov-legend-top"><span class="ov-dot" style="background:var(--danger)"></span><span>Vencidos / Críticos</span></div>
+                    <div class="ov-legend-val" id="ovUrgenteVal">0</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Coluna Direita: 2 Mini Cards + Curva de Risco -->
+          <div class="bento-right-stack">
+            <div class="mini-cards-row">
+              <div class="mini-stat-card" id="cardFardTrigger" role="button" tabindex="0">
+                <div class="mini-badge-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z"/></svg>
+                </div>
+                <div class="mini-stat-label">Fardamento em Dia</div>
+                <div class="mini-stat-val-row">
+                  <strong id="miniFardPct">0%</strong>
+                  <span class="trend-danger" id="miniFardVenc">0 venc.</span>
+                </div>
+                <div class="mini-stat-foot" id="miniFardSub">Clique para inspecionar</div>
+              </div>
+
+              <div class="mini-stat-card" id="cardPendOpTrigger" role="button" tabindex="0">
+                <div class="mini-badge-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/></svg>
+                </div>
+                <div class="mini-stat-label">Pendências Operacionais</div>
+                <div class="mini-stat-val-row">
+                  <strong id="miniPendOpVal">0</strong>
+                  <span class="trend-warn">Notas / PQM / BD</span>
+                </div>
+                <div class="mini-stat-foot" id="miniPendOpSub">Inspecionar pendências</div>
+              </div>
+            </div>
+
+            <!-- Card Curva de Vigência & Mapa de Risco -->
+            <div class="area-chart-card">
+              <div class="area-chart-top">
+                <div>
+                  <h3>Mapa de Risco &amp; Horizonte</h3>
+                  <p id="riscoSummaryLine">0 Alto · 0 Médio · 0 Baixo</p>
+                </div>
+                <div class="risk-pills-mini">
+                  <button type="button" class="risk-pill-btn alto" data-risco-btn="alto">Alto: <span id="rBtnAlto">0</span></button>
+                  <button type="button" class="risk-pill-btn medio" data-risco-btn="medio">Médio: <span id="rBtnMedio">0</span></button>
+                  <button type="button" class="risk-pill-btn baixo" data-risco-btn="baixo">Baixo: <span id="rBtnBaixo">0</span></button>
+                </div>
+              </div>
+
+              <div class="area-svg-wrap" aria-hidden="true">
+                <svg viewBox="0 0 320 84" preserveAspectRatio="none">
+                  <defs>
+                    <linearGradient id="neonAreaGrad" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stop-color="#22C55E" stop-opacity="0.45"/>
+                      <stop offset="100%" stop-color="#22C55E" stop-opacity="0.0"/>
+                    </linearGradient>
+                  </defs>
+                  <path id="horizonAreaPath" d="M0,70 C50,65 90,72 140,48 C190,26 230,54 275,20 C295,10 310,16 320,14 L320,84 L0,84 Z" fill="url(#neonAreaGrad)"/>
+                  <path id="horizonLinePath" d="M0,70 C50,65 90,72 140,48 C190,26 230,54 275,20 C295,10 310,16 320,14" fill="none" stroke="#22C55E" stroke-width="2.4" stroke-linecap="round"/>
+                </svg>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Gaveta Interativa de Inspeção (Fardamento ou Mapa de Risco / Pendências) -->
+        <section class="inspector-drawer" id="inspectorDrawer" hidden aria-live="polite">
+          <div class="inspector-head">
+            <h3 id="inspectorTitle">Inspeção Detalhada</h3>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+              <div class="inspector-chips" id="inspectorChips"></div>
+              <button type="button" class="card-menu-btn" id="btnCloseInspector">Fechar ✕</button>
+            </div>
+          </div>
+          <div class="inspector-list" id="inspectorList"></div>
+        </section>
+
+        <!-- Tabela Principal de Contratos -->
+        <section class="table-section-card" id="blocoLista" aria-label="Lista de contratos">
+          <div class="table-head-bar">
+            <div class="table-head-left">
+              <h2>Lista de Contratos</h2>
+              <div class="regime-tabs" role="tablist">
+                <button type="button" class="regime-tab active" data-tab="todos">Todos (<span id="tabCntTodos">0</span>)</button>
+                <button type="button" class="regime-tab" data-tab="saude">Saúde (<span id="tabCntSaude">0</span>)</button>
+                <button type="button" class="regime-tab" data-tab="clt">CLT (<span id="tabCntClt">0</span>)</button>
+              </div>
+            </div>
+            <div class="table-filters-right">
+              <span class="status-summary" id="statusLine">Mostrando todos os contratos</span>
+            </div>
+          </div>
+
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>Contrato / Município</th>
+                  <th>Regime</th>
+                  <th>Empresa</th>
+                  <th>Dias Restantes</th>
+                  <th>Status</th>
+                  <th>Analista</th>
+                </tr>
+              </thead>
+              <tbody id="tableBody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Módulos Executivos (Financeiro e Jurídico) -->
+        <section class="modules-row" id="modulosExecutivos" aria-label="Módulos executivos">
+          <article class="module-box">
+            <h3>Gestão Financeira &amp; Faturamento <span class="module-tag">Monitoramento</span></h3>
+            <p>Acompanhamento de notas pendentes nos municípios (aba Saúde) e regularidade de salários, encargos, faturamento e PQM (aba CLT) já integrados automaticamente ao inspetor de pendências de cada contrato.</p>
+          </article>
+          <article class="module-box">
+            <h3>Gestão Jurídica &amp; Aditivos <span class="module-tag">Conformidade</span></h3>
+            <p>Alertas automáticos de renovação para contratos críticos (≤30 dias) e auditoria de divergências cadastrais quando o status manual na planilha difere do cálculo real de dias restantes.</p>
+          </article>
+        </section>
+      </main>
+    </div>
+
+    <!-- ==================== SIDEBAR DIREITA ==================== -->
+    <aside class="sidebar-right" aria-label="Alertas, atividades e analistas">
+      <div class="rail-block">
+        <h3>Notificações</h3>
+        <div class="feed-list" id="notificationsFeed"></div>
+      </div>
+
+      <div class="rail-block">
+        <h3>Prazos Críticos</h3>
+        <div class="feed-list" id="activitiesFeed"></div>
+      </div>
+
+      <div class="rail-block">
+        <h3>
+          <span>Analistas Responsáveis</span>
+          <button type="button" class="card-menu-btn" id="btnClearAnalyst" hidden>Todos</button>
+        </h3>
+        <div class="analysts-list" id="analystsList"></div>
+      </div>
+
+      <div class="promo-action-card">
+        <span class="promo-kicker">✦ Relatório Executivo</span>
+        <div class="promo-stat">
+          <strong id="promoTotalVal">0</strong>
+          <span>Contratos Monitorados<br/>Saúde, CLT &amp; Uniformes</span>
+        </div>
+        <p class="promo-desc" id="promoSyncDesc">Sincronizado com o Google Sheets oficial. Exporte o recorte filtrado ou gere o PDF executivo.</p>
+        <div class="promo-actions">
+          <button type="button" class="btn-lime" id="promoBtnPdf">Exportar PDF</button>
+          <button type="button" class="btn-circle-dark" id="promoBtnCsv" title="Baixar CSV filtrado">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          </button>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <script>
+    // ==========================================================================
+    // 1. CONFIGURAÇÃO GOOGLE SHEETS & ESTADO GLOBAL
+    // ==========================================================================
+    const CONFIG = {
+      sheetId: '1QVbG4gdAFlzaFNZ1gfVxaqDBblTyBYm3XraaYZASoFY',
+      intervaloMin: 5,
+      abaFardamento: 'CONTROLE DE FARDAMENTO',
+      pubUrl: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vSXOqjnru1gJJ8WMTbqKhGoeUVeX7ydseIPoFNqA7bpg7v_moTNM2C8aCn7FCKz7w9WAodGopvILIvV/pub',
+      abas: [
+        { nome: 'CONTRATOS SAÚDE', tipo: 'Saúde', gid: '' },
+        { nome: 'CONTRATOS CLT', tipo: 'CLT', gid: '' }
+      ],
+      fardamentoGid: ''
+    };
+
+    let rawData = {
+      contratos: [],
+      fardamento: { itens: [], totais: { entregue: 0, pendente: 0, parcial: 0, vencido: 0, naoAplicavel: 0, obsPendente: 0, aplicavel: 0, total: 0 } }
+    };
+
+    let state = {
+      company: 'all',       // 'all' | 'proseg' | 'proservice'
+      tab: 'todos',         // 'todos' | 'saude' | 'clt'
+      status: 'all',        // 'all' | 'ok' | 'vencido' | 'critico' | 'atencao' | 'pendente' | 'encerrado' | 'urgente' | 'atencao_pend' | 'pend_op'
+      risco: 'all',         // 'all' | 'alto' | 'medio' | 'baixo'
+      analyst: 'all',
+      search: '',
+      inspectorMode: null,  // null | 'fardamento' | 'risco'
+      fardSubFilter: 'Todos',
+      riscoSubFilter: 'alto',
+      expandedContractId: null
+    };
+
+    let lastFilteredRows = [];
+
+    // ==========================================================================
+    // 2. UTILITÁRIOS E PARSERS DE PLANILHA
+    // ==========================================================================
+    function norm(s) {
+      return String(s == null ? '' : s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
+    }
+    function normSemEmoji(s) {
+      return norm(String(s == null ? '' : s).replace(/[✅🔴⚠️❓]/g, ' ').replace(/[\uFE0F]/g, ''));
+    }
+    function esc(s) {
+      return String(s == null ? '' : s).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+    }
+    function getInitials(name) {
+      return String(name || '—').split(/[\s-]+/).filter(Boolean).slice(0, 2).map(n => n[0]).join('').toUpperCase() || '—';
+    }
+    function limparDataTexto(s) {
+      const limpo = String(s == null ? '' : s).replace(/[()]/g, '').trim();
+      return (!limpo || /^(nao ha|não há|n\/a|-|—)$/i.test(limpo)) ? '' : limpo;
+    }
+    function parseDate(s) {
+      const txt = String(s || '').replace(/[()]/g, '').trim();
+      if (!txt) return null;
+      const mIso = txt.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+      if (mIso) return new Date(+mIso[1], +mIso[2] - 1, +mIso[3]);
+      const m = txt.match(/(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{2,4})/);
+      if (!m) return null;
+      const y = +m[3] < 100 ? 2000 + +m[3] : +m[3];
+      return new Date(y, +m[2] - 1, +m[1]);
+    }
+    function parseDias(raw) {
+      const s = String(raw == null ? '' : raw).trim();
+      if (!s || /^(nao ha|não há|n\/a|-|—)$/i.test(s)) return null;
+      const m = s.replace(/\.(?=\d{3}(\D|$))/g, '').replace(',', '.').match(/-?\d+(\.\d+)?/);
+      if (!m) return null;
+      const n = Math.round(parseFloat(m[0]));
+      return isNaN(n) ? null : n;
+    }
+    function parseCSV(text) {
+      const rows = []; let row = [], cell = '', q = false;
+      for (let i = 0; i < text.length; i++) {
+        const ch = text[i];
+        if (q) {
+          if (ch === '"') { if (text[i + 1] === '"') { cell += '"'; i++; } else q = false; }
+          else cell += ch;
+        } else if (ch === '"') q = true;
+        else if (ch === ',') { row.push(cell); cell = ''; }
+        else if (ch === '\n' || ch === '\r') {
+          if (ch === '\r' && text[i + 1] === '\n') i++;
+          row.push(cell); rows.push(row); row = []; cell = '';
+        } else cell += ch;
+      }
+      if (cell !== '' || row.length) { row.push(cell); rows.push(row); }
+      return rows;
+    }
+
+    const FIELD_KEYS = {
+      nome: ['municipio', 'orgao', 'nome', 'cliente', 'contrato'],
+      empresa: ['empresa'],
+      vigencia: ['vigencia contratual', 'vigencia', 'prazo contratual'],
+      objeto: ['objeto do contrato', 'objeto', 'tipo de mao de obra', 'mao de obra'],
+      status: ['alerta vencimento', 'alerta'],
+      notasPendentes: ['notas pendentes'],
+      situacao: ['banco de dados', 'situacao geral', 'situacao', 'status'],
+      dias: ['dias p/', 'dias para', 'dias restantes', 'dias'],
+      data: ['data termino', 'termino', 'data fim'],
+      dataInicio: ['data inicio', 'inicio'],
+      analista: ['analista responsavel', 'analista', 'responsavel']
+    };
+
+    const FIELD_KEYS_FARD = {
+      nome: ['orgao', 'contrato', 'municipio', 'nome'],
+      inicio: ['inicio do contrato', 'inicio'],
+      ultimoEnvio: ['ultimo envio', 'envio'],
+      periodicidade: ['periodicidade', 'renovacao'],
+      dataLimite: ['proxima data limite', 'data limite', 'proxima'],
+      dias: ['dias restantes', 'dias'],
+      status: ['status', 'situacao'],
+      obs: ['observacoes', 'observacao', 'obs']
+    };
+
+    function classificarColunasSemCabecalho(headerCells, dataRows, colsUsadas) {
+      const amostra = dataRows.slice(0, 25);
+      const nCols = Math.max(headerCells.length, ...amostra.map(r => r.length));
+      const reData = /^(\d{1,2}[\/.-]\d{1,2}[\/.-]\d{2,4}|\d{4}-\d{2}-\d{2})\)?$/;
+      const reNum = /^-?\d+([.,]\d+)?$/;
+      const datas = [], numeros = [];
+      for (let c = 0; c < nCols; c++) {
+        if (colsUsadas.has(c)) continue;
+        if ((c < headerCells.length ? norm(headerCells[c]) : '') !== '') continue;
+        const vals = [];
+        for (const r of amostra) {
+          const v = String((r && r[c]) || '').trim();
+          if (v && !/^(nao ha|não há|n\/a|-|—)$/i.test(v)) vals.push(v);
+        }
+        if (!vals.length) continue;
+        if (vals.filter(v => reData.test(v)).length >= Math.max(1, vals.length * 0.6)) datas.push(c);
+        else if (vals.filter(v => reNum.test(v)).length >= Math.max(1, vals.length * 0.6)) numeros.push(c);
+      }
+      return { datas, numeros };
+    }
+
+    function normStatus(raw, dias) {
+      const s = norm(raw);
+      if (s.includes('vencid')) return 'Vencido';
+      if (s.includes('critic')) return 'Crítico';
+      if (s.includes('atenc')) return 'Atenção';
+      if (s.includes('encerr')) return 'Encerrado';
+      if (s.includes('pendent')) return 'Pendente';
+      if (s.includes('regulariz') || s === 'ok' || s.includes('em dia')) return 'OK';
+      if (s === '' || s.includes('sem status')) {
+        if (dias == null) return 'Sem status';
+        if (dias < 0) return 'Vencido';
+        if (dias <= 30) return 'Crítico';
+        if (dias <= 90) return 'Atenção';
+        return 'OK';
+      }
+      return 'Sem status';
+    }
+
+    function classificarRisco(c) {
+      if (c.status === 'Encerrado') return 'encerrado';
+      if (typeof c.dias === 'number') {
+        if (c.dias <= 30) return 'alto';
+        if (c.dias <= 90) return 'medio';
+      }
+      if (c.status === 'Vencido' || c.status === 'Crítico') return 'alto';
+      if (c.status === 'Atenção' || c.status === 'Pendente' || c.status === 'Sem status' || c.temPendenciaOp) return 'medio';
+      return 'baixo';
+    }
+
+    function sheetToContratos(csvText, tipoPadrao) {
+      const rows = typeof csvText === 'string' ? parseCSV(csvText) : csvText;
+      let hi = -1, map = null;
+      for (let i = 0; i < Math.min(rows.length, 20); i++) {
+        const h = rows[i].map(norm), idx = {};
+        for (const [field, keysPadrao] of Object.entries(FIELD_KEYS)) {
+          const keys = (field === 'nome' && tipoPadrao === 'CLT') ? ['orgao', 'municipio', 'nome', 'contrato'] : keysPadrao;
+          for (const k of keys) {
+            const pos = h.findIndex((x, n) => x && x.includes(k) && !Object.values(idx).includes(n));
+            if (pos >= 0) { idx[field] = pos; break; }
+          }
+        }
+        if (idx.nome != null && Object.keys(idx).length >= 2) { hi = i; map = idx; break; }
+      }
+      if (hi < 0) return [];
+      const dataRows = rows.slice(hi + 1);
+
+      if (map.dataInicio == null || map.data == null || map.dias == null) {
+        const { datas, numeros } = classificarColunasSemCabecalho(rows[hi], dataRows, new Set(Object.values(map)));
+        if (map.dataInicio == null && map.data == null) {
+          if (datas.length >= 2) { map.dataInicio = datas[0]; map.data = datas[1]; }
+          else if (datas.length === 1) map.data = datas[0];
+        } else if (map.data == null && datas.length) map.data = datas[datas.length - 1];
+        if (map.dias == null && numeros.length) map.dias = numeros[0];
+      }
+
+      const hoje = new Date(); hoje.setHours(0, 0, 0, 0);
+      const out = [];
+      for (const r of dataRows) {
+        const nome = (r[map.nome] || '').replace(/\s+/g, ' ').trim();
+        if (!nome || norm(nome).startsWith('total')) continue;
+        if (r.filter(x => String(x || '').trim() !== '').length <= 1) continue;
+
+        let dias = map.dias != null ? parseDias(r[map.dias]) : null;
+        if (dias == null && map.data != null) {
+          const d = parseDate(r[map.data]);
+          if (d) dias = Math.round((d - hoje) / 86400000);
+        }
+        const statusRaw = map.status != null ? r[map.status] : '';
+        const stNorm = normStatus(statusRaw, dias);
+        const empresaRaw = map.empresa != null ? String(r[map.empresa] || '').replace(/\s+/g, ' ').trim() : '';
+        const empresa = empresaRaw || (tipoPadrao === 'CLT' ? 'PROSEG' : '—');
+        const objeto = map.objeto != null ? String(r[map.objeto] || '').replace(/\s+/g, ' ').trim() : '—';
+        const vigencia = map.vigencia != null ? String(r[map.vigencia] || '').replace(/\s+/g, ' ').trim() : '';
+        const dataInicio = map.dataInicio != null ? limparDataTexto(r[map.dataInicio]) : '';
+        const dataTermino = map.data != null ? limparDataTexto(r[map.data]) : '';
+        const sitRaw = map.situacao != null ? String(r[map.situacao] || '').trim() : '';
+        const notasRaw = map.notasPendentes != null ? String(r[map.notasPendentes] || '').trim() : '';
+
+        const obrigacoesClt = [];
+        if (tipoPadrao === 'CLT') {
+          const colsIgnorar = new Set([map.nome, map.empresa, map.vigencia, map.dataInicio, map.data, map.dias, map.status, map.objeto, map.analista, map.situacao]);
+          rows[hi].forEach((colNome, cIdx) => {
+            if (colsIgnorar.has(cIdx)) return;
+            const labelCol = String(colNome || '').replace(/\s+/g, ' ').trim();
+            if (!labelCol) return;
+            const valCol = String(r[cIdx] || '').replace(/\s+/g, ' ').trim();
+            const nVal = norm(valCol);
+            if (!nVal || ['em dia', 'regularizado', 'nao tem', 'nao ha', 'ok', 'n/a'].includes(nVal)) return;
+            obrigacoesClt.push({ campo: labelCol, valor: valCol });
+          });
+        }
+
+        const pendenciasDetalhe = [];
+        if (norm(notasRaw).includes('pendent')) pendenciasDetalhe.push('Notas Municipais');
+        if (obrigacoesClt.length) obrigacoesClt.forEach(o => pendenciasDetalhe.push(o.campo));
+        else if (norm(sitRaw).includes('pendent')) pendenciasDetalhe.push(tipoPadrao === 'CLT' ? 'Situação Geral' : 'Banco de Dados');
+
+        const dIniObj = parseDate(dataInicio), dFimObj = parseDate(dataTermino);
+        const dataInconsistente = !!(dIniObj && dFimObj && dIniObj.getTime() > dFimObj.getTime());
+
+        let alertaDivergente = false;
+        const stOrigLimpo = String(statusRaw || '').trim();
+        if (stOrigLimpo && stNorm !== 'Encerrado' && dias != null) {
+          if ((dias < 0 && stNorm !== 'Vencido') ||
+              (dias >= 0 && dias <= 30 && stNorm !== 'Crítico') ||
+              (dias > 30 && dias <= 90 && stNorm !== 'Atenção') ||
+              (dias > 90 && stNorm !== 'OK')) {
+            alertaDivergente = true;
+          }
+        }
+
+        const item = {
+          id: norm(tipoPadrao + '|' + nome),
+          nome,
+          tipo: tipoPadrao,
+          empresa,
+          objeto: objeto || '—',
+          vigencia,
+          dataInicio,
+          dataTermino,
+          statusOriginal: stOrigLimpo || 'Sem status',
+          status: stNorm,
+          situacao: norm(sitRaw || statusRaw),
+          notasPendentes: norm(notasRaw),
+          obrigacoesClt,
+          pendenciasDetalhe,
+          temPendenciaOp: pendenciasDetalhe.length > 0 || norm(sitRaw).includes('pendent'),
+          dataInconsistente,
+          alertaDivergente,
+          dias,
+          analista: ((map.analista != null ? r[map.analista] : '') || '—').trim().toUpperCase() || '—'
+        };
+        if (item.analista === 'CINTA') item.analista = 'CINTIA';
+        item.risco = classificarRisco(item);
+        out.push(item);
+      }
+      return out;
+    }
+
+    function normStatusFard(raw, dias) {
+      const s = normSemEmoji(raw);
+      if (s.includes('nao ha') || s === 'n/a' || s.includes('nao se aplica')) return 'Não aplicável';
+      if (s.includes('vencid')) return 'Vencido';
+      if (s.includes('atenc') || s.includes('parcial')) return 'Parcial';
+      if (s.includes('em dia') || s === 'ok' || s.includes('entregue')) return 'Entregue';
+      if (s.includes('sem data') || s.includes('pend')) return 'Pendente';
+      if (dias != null && !isNaN(dias)) {
+        if (dias < 0) return 'Vencido';
+        if (dias <= 30) return 'Parcial';
+        return 'Entregue';
+      }
+      return 'Pendente';
+    }
+
+    function sheetToFardamento(csvText) {
+      const rows = typeof csvText === 'string' ? parseCSV(csvText) : csvText;
+      let hi = -1, map = null;
+      for (let i = 0; i < Math.min(rows.length, 30); i++) {
+        const h = rows[i].map(norm), idx = {};
+        for (const [field, keys] of Object.entries(FIELD_KEYS_FARD)) {
+          for (const k of keys) {
+            const pos = h.findIndex((x, n) => x && x.includes(k) && !Object.values(idx).includes(n));
+            if (pos >= 0) { idx[field] = pos; break; }
+          }
+        }
+        if (idx.nome != null && (idx.status != null || idx.periodicidade != null || idx.dias != null)) {
+          hi = i; map = idx; break;
+        }
+      }
+      if (hi < 0) return [];
+      const dataRows = rows.slice(hi + 1);
+      const hoje = new Date(); hoje.setHours(0, 0, 0, 0);
+      const out = [];
+      for (const r of dataRows) {
+        const nome = ((map.nome != null ? r[map.nome] : '') || '').replace(/\s+/g, ' ').trim();
+        if (!nome) continue;
+        const nNome = normSemEmoji(nome);
+        if (nNome.startsWith('legenda')) break;
+        if (nNome.startsWith('total') || /^(em dia|atencao|sem data|vencido)$/.test(nNome)) continue;
+
+        const dataLimTxt = map.dataLimite != null ? limparDataTexto(r[map.dataLimite]) : '';
+        let dias = map.dias != null ? parseDias(r[map.dias]) : null;
+        if (dias == null && dataLimTxt) {
+          const dLim = parseDate(dataLimTxt);
+          if (dLim) dias = Math.round((dLim - hoje) / 86400000);
+        }
+        const statusRaw = map.status != null ? String(r[map.status] || '').trim() : '';
+        const obs = map.obs != null ? String(r[map.obs] || '').replace(/\s+/g, ' ').trim() : '';
+        out.push({
+          nome,
+          status: normStatusFard(statusRaw, dias),
+          obsPendente: /pendent|falta|parcial|posterior/i.test(normSemEmoji(obs)),
+          dias,
+          inicio: map.inicio != null ? limparDataTexto(r[map.inicio]) : '',
+          data: dataLimTxt,
+          ultimoEnvio: map.ultimoEnvio != null ? limparDataTexto(r[map.ultimoEnvio]) : '',
+          periodicidade: map.periodicidade != null ? String(r[map.periodicidade] || '').trim() : '',
+          obs: obs === 'NÃO HÁ' ? '' : obs,
+          analista: '—'
+        });
+      }
+      return out;
+    }
+
+    function vincularAnalistasFardamento(fardItens, contratos) {
+      const clts = (contratos || []).filter(c => c.tipo === 'CLT');
+      const stop = new Set(['de', 'do', 'da', 'dos', 'das', 'em', 'aux']);
+      const ufs = new Set(['rn', 'rr', 'ba', 'to', 'pb', 'pe', 'ce', 'mg', 'pr', 'rs', 'sp']);
+      const tokenizar = s => normSemEmoji(s).replace(/[^a-z0-9]+/g, ' ').split(' ').filter(t => t.length >= 2 && !stop.has(t));
+      fardItens.forEach(item => {
+        const tItem = tokenizar(item.nome);
+        let melhor = null, maiorScore = 0;
+        clts.forEach(c => {
+          if (normSemEmoji(c.nome) === normSemEmoji(item.nome)) { melhor = c; maiorScore = 999; return; }
+          const tC = tokenizar(c.nome);
+          let score = 0;
+          tItem.forEach(t => {
+            if (tC.some(tc => tc === t || (t.length >= 4 && tc.length >= 4 && (tc.startsWith(t) || t.startsWith(tc))))) {
+              score += ufs.has(t) ? 0.25 : 2;
+            }
+          });
+          if (score > maiorScore) { maiorScore = score; melhor = c; }
+        });
+        if (melhor && maiorScore >= 2) {
+          item.analista = melhor.analista || '—';
+          item.contratoVinculado = melhor.nome;
+        }
+      });
+    }
+
+    function consolidarFardamento(itens) {
+      const t = { entregue: 0, pendente: 0, parcial: 0, vencido: 0, naoAplicavel: 0, obsPendente: 0, aplicavel: 0, total: 0 };
+      itens.forEach(i => {
+        t.total++;
+        if (i.status === 'Não aplicável') { t.naoAplicavel++; return; }
+        t.aplicavel++;
+        if (i.obsPendente) t.obsPendente++;
+        if (i.status === 'Entregue') t.entregue++;
+        else if (i.status === 'Parcial') t.parcial++;
+        else if (i.status === 'Vencido') t.vencido++;
+        else t.pendente++;
+      });
+      return t;
+    }
+
+    function extrairPendenciasContrato(c, fardItens) {
+      const pends = [];
+      if (c.status !== 'Encerrado') {
+        if (typeof c.dias === 'number') {
+          if (c.dias < 0) pends.push({ cat: 'Vigência', txt: `Contrato vencido há ${Math.abs(c.dias)} dias (término: ${c.dataTermino || '—'})`, sev: 'alta' });
+          else if (c.dias <= 30) pends.push({ cat: 'Vigência', txt: `Vencimento crítico em ${c.dias} dias (${c.dataTermino || '—'})`, sev: 'alta' });
+          else if (c.dias <= 90) pends.push({ cat: 'Vigência', txt: `Em atenção: faltam ${c.dias} dias (${c.dataTermino || '—'})`, sev: 'media' });
+        } else {
+          pends.push({ cat: 'Cadastro', txt: 'Data de término não preenchida na planilha', sev: 'media' });
+        }
+      }
+      if (c.tipo === 'CLT' && Array.isArray(c.obrigacoesClt)) {
+        c.obrigacoesClt.forEach(o => pends.push({ cat: 'CLT', txt: `${o.campo}: ${o.valor}`, sev: 'media' }));
+      }
+      if (c.tipo === 'Saúde') {
+        if (c.notasPendentes.includes('pendent')) pends.push({ cat: 'Financeiro', txt: 'Notas pendentes junto ao município', sev: 'media' });
+        if (c.situacao.includes('pendent')) pends.push({ cat: 'Dados', txt: 'Banco de Dados marcado como Pendente', sev: 'media' });
+      }
+      const fMatch = (fardItens || []).find(f => (f.contratoVinculado && normSemEmoji(f.contratoVinculado) === normSemEmoji(c.nome)) || normSemEmoji(f.nome) === normSemEmoji(c.nome));
+      if (fMatch) {
+        if (fMatch.status === 'Vencido') pends.push({ cat: 'Fardamento', txt: `Renovação de uniforme vencida há ${Math.abs(fMatch.dias || 0)}d`, sev: 'alta' });
+        else if (fMatch.status === 'Pendente') pends.push({ cat: 'Fardamento', txt: 'Uniforme sem data de envio cadastrada', sev: 'media' });
+        else if (fMatch.obsPendente) pends.push({ cat: 'Fardamento', txt: `Entrega parcial: ${fMatch.obs}`, sev: 'media' });
+      }
+      if (c.alertaDivergente) pends.push({ cat: 'Auditoria', txt: `Alerta manual "${c.statusOriginal}" diverge do prazo real (${c.dias}d)`, sev: 'alta' });
+      if (c.dataInconsistente) pends.push({ cat: 'Auditoria', txt: `Data início (${c.dataInicio}) posterior ao término (${c.dataTermino})`, sev: 'alta' });
+      return pends;
+    }
+
+    // ==========================================================================
+    // 3. RENDERIZAÇÃO COMPLETA DO DASHBOARD
+    // ==========================================================================
+    function contratosPorEmpresaBase() {
+      return rawData.contratos.filter(c => {
+        if (state.company === 'all') return true;
+        return norm(c.empresa).includes(state.company);
+      });
+    }
+
+    function renderAll() {
+      const fardItens = rawData.fardamento.itens || [];
+      vincularAnalistasFardamento(fardItens, rawData.contratos);
+      rawData.fardamento.totais = consolidarFardamento(fardItens);
+      rawData.contratos.forEach(c => {
+        c.risco = classificarRisco(c);
+        c.pendenciasLista = extrairPendenciasContrato(c, fardItens);
+      });
+
+      const base = contratosPorEmpresaBase();
+      const nTotal = base.length;
+      const nSaude = base.filter(c => c.tipo === 'Saúde').length;
+      const nClt = base.filter(c => c.tipo === 'CLT').length;
+      const nOk = base.filter(c => c.status === 'OK').length;
+      const nVenc = base.filter(c => c.status === 'Vencido').length;
+      const nCrit = base.filter(c => c.status === 'Crítico').length;
+      const nAtenc = base.filter(c => c.status === 'Atenção').length;
+      const nPend = base.filter(c => c.status === 'Pendente' || c.status === 'Sem status').length;
+      const nEnc = base.filter(c => c.status === 'Encerrado').length;
+      const nPendOp = base.filter(c => c.temPendenciaOp).length;
+
+      const ativosBase = Math.max(1, nTotal - nEnc);
+      const score = nTotal === 0 ? 0 : Math.round((nOk / ativosBase) * 100);
+
+      // Sidebar counts
+      document.getElementById('navCountTotal').textContent = nTotal;
+      document.getElementById('navCountSaude').textContent = nSaude;
+      document.getElementById('navCountClt').textContent = nClt;
+      document.getElementById('navCountFard').textContent = rawData.fardamento.totais.total;
+      document.getElementById('navCountRiscoAlto').textContent = base.filter(c => c.risco === 'alto').length;
+
+      // Top 4 KPIs
+      document.getElementById('kpiTotal').textContent = nTotal;
+      document.getElementById('kpiTotalSub').textContent = `${nSaude} Saúde · ${nClt} CLT`;
+      document.getElementById('kpiOk').textContent = nOk;
+      document.getElementById('kpiOkPct').textContent = `${score}%`;
+      document.getElementById('kpiScore').textContent = `${score}%`;
+      document.getElementById('gaugeArc').setAttribute('stroke-dasharray', `${score} 101`);
+      document.getElementById('gaugeArc').setAttribute('stroke', score >= 75 ? 'var(--lime)' : (score >= 50 ? 'var(--amber)' : 'var(--danger)'));
+      document.getElementById('kpiScoreSub').textContent = `${nOk} de ${ativosBase} ativos em dia`;
+
+      document.getElementById('kpiUrgentes').textContent = `${nVenc} / ${nCrit}`;
+      document.getElementById('kpiUrgentesSub').textContent = `${nVenc} vencidos · ${nCrit} críticos (≤30d)`;
+
+      // Bento Donut Overview
+      document.getElementById('donutCenterVal').textContent = nTotal;
+      document.getElementById('ovSaudeVal').textContent = `${nSaude} contratos`;
+      document.getElementById('ovCltVal').textContent = `${nClt} contratos`;
+      document.getElementById('ovAtencaoVal').textContent = `${nAtenc + nPend} contratos`;
+      document.getElementById('ovUrgenteVal').textContent = `${nVenc + nCrit} contratos`;
+
+      const comDias = base.filter(c => c.status !== 'Encerrado' && typeof c.dias === 'number');
+      const vigMedia = comDias.length ? Math.round(comDias.reduce((s, c) => s + c.dias, 0) / comDias.length) : null;
+      document.getElementById('vigenciaMediaVal').textContent = vigMedia == null ? '—' : `${vigMedia > 0 ? '+' : ''}${vigMedia} dias`;
+
+      renderMainDonut([
+        { val: nOk, color: 'var(--lime)' },
+        { val: nAtenc + nPend, color: 'var(--amber)' },
+        { val: nVenc + nCrit, color: 'var(--danger)' },
+        { val: nEnc, color: 'rgba(148,163,184,0.35)' }
+      ], nTotal);
+
+      // Mini Cards (Fardamento & Pendências Operacionais)
+      const ft = rawData.fardamento.totais;
+      const fConf = ft.aplicavel ? Math.round((ft.entregue / ft.aplicavel) * 100) : 0;
+      document.getElementById('miniFardPct').textContent = `${fConf}%`;
+      document.getElementById('miniFardVenc').textContent = `${ft.vencido} venc.`;
+      document.getElementById('miniFardSub').textContent = `${ft.entregue}/${ft.aplicavel} entregues · ver lista`;
+
+      document.getElementById('miniPendOpVal').textContent = nPendOp;
+      document.getElementById('miniPendOpSub').textContent = `Em ${nTotal} contratos · filtrar`;
+
+      // Mapa de Risco & Curva SVG dinâmica
+      const rAlto = base.filter(c => c.risco === 'alto').length;
+      const rMedio = base.filter(c => c.risco === 'medio').length;
+      const rBaixo = base.filter(c => c.risco === 'baixo').length;
+      document.getElementById('riscoSummaryLine').textContent = `${rAlto} Alto · ${rMedio} Médio · ${rBaixo} Baixo`;
+      document.getElementById('rBtnAlto').textContent = rAlto;
+      document.getElementById('rBtnMedio').textContent = rMedio;
+      document.getElementById('rBtnBaixo').textContent = rBaixo;
+      renderHorizonCurve(base);
+
+      // Gaveta Inspetora (se aberta)
+      renderInspector(base);
+
+      // Tabela
+      document.getElementById('tabCntTodos').textContent = nTotal;
+      document.getElementById('tabCntSaude').textContent = nSaude;
+      document.getElementById('tabCntClt').textContent = nClt;
+      renderTable(base);
+
+      // Sidebar Direita
+      renderRightSidebar(base, ft);
+      document.getElementById('promoTotalVal').textContent = nTotal;
+    }
+
+    function renderMainDonut(segs, total) {
+      const svg = document.getElementById('mainDonutSvg');
+      svg.querySelectorAll('.d-seg').forEach(e => e.remove());
+      if (!total) return;
+      const circ = 2 * Math.PI * 15.2;
+      let offset = 0;
+      segs.forEach(s => {
+        if (!s.val) return;
+        const len = (s.val / total) * circ;
+        const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        c.classList.add('d-seg');
+        c.setAttribute('cx', '18');
+        c.setAttribute('cy', '18');
+        c.setAttribute('r', '15.2');
+        c.setAttribute('fill', 'none');
+        c.setAttribute('stroke', s.color);
+        c.setAttribute('stroke-width', '4.4');
+        c.setAttribute('stroke-dasharray', `${len} ${circ - len}`);
+        c.setAttribute('stroke-dashoffset', `${-offset}`);
+        svg.appendChild(c);
+        offset += len;
+      });
+    }
+
+    function renderHorizonCurve(base) {
+      const buckets = [
+        base.filter(c => c.dias != null && c.dias < 0).length,
+        base.filter(c => c.dias != null && c.dias >= 0 && c.dias <= 30).length,
+        base.filter(c => c.dias != null && c.dias > 30 && c.dias <= 120).length,
+        base.filter(c => c.dias != null && c.dias > 120 && c.dias <= 240).length,
+        base.filter(c => c.dias != null && c.dias > 240).length
+      ];
+      const max = Math.max(...buckets, 1);
+      const xs = [0, 80, 160, 240, 320];
+      const ys = buckets.map(v => Math.round(74 - (v / max) * 56));
+      let d = `M ${xs[0]},${ys[0]}`;
+      for (let i = 0; i < xs.length - 1; i++) {
+        const cx = (xs[i] + xs[i + 1]) / 2;
+        d += ` C ${cx},${ys[i]} ${cx},${ys[i + 1]} ${xs[i + 1]},${ys[i + 1]}`;
+      }
+      document.getElementById('horizonLinePath').setAttribute('d', d);
+      document.getElementById('horizonAreaPath').setAttribute('d', `${d} L 320,84 L 0,84 Z`);
+    }
+
+    function renderInspector(base) {
+      const drawer = document.getElementById('inspectorDrawer');
+      const title = document.getElementById('inspectorTitle');
+      const chips = document.getElementById('inspectorChips');
+      const list = document.getElementById('inspectorList');
+
+      document.getElementById('cardFardTrigger').classList.toggle('active', state.inspectorMode === 'fardamento');
+      document.querySelectorAll('[data-risco-btn]').forEach(b => {
+        b.classList.toggle('active', state.inspectorMode === 'risco' && state.riscoSubFilter === b.dataset.riscoBtn);
+      });
+
+      if (!state.inspectorMode) {
+        drawer.hidden = true;
+        return;
+      }
+      drawer.hidden = false;
+
+      if (state.inspectorMode === 'fardamento') {
+        title.textContent = 'Controle de Fardamento — Contratos CLT';
+        const opcoes = ['Todos', 'Vencido', 'Parcial', 'Pendente', 'Entregue'];
+        chips.innerHTML = opcoes.map(op => `<button type="button" class="chip-btn${state.fardSubFilter === op ? ' active' : ''}" data-fard-chip="${op}">${op}</button>`).join('');
+        chips.querySelectorAll('[data-fard-chip]').forEach(b => {
+          b.addEventListener('click', () => { state.fardSubFilter = b.dataset.fardChip; renderInspector(base); });
+        });
+
+        let itens = [...(rawData.fardamento.itens || [])];
+        if (state.fardSubFilter === 'Parcial') itens = itens.filter(i => i.status === 'Parcial' || i.obsPendente);
+        else if (state.fardSubFilter !== 'Todos') itens = itens.filter(i => i.status === state.fardSubFilter);
+
+        list.innerHTML = !itens.length
+          ? '<div style="font-size:0.8rem;color:var(--text-muted);padding:8px">Nenhum registro neste filtro.</div>'
+          : itens.map(i => {
+              const pCls = i.status === 'Vencido' ? 'pill-vencido' : (i.status === 'Entregue' && !i.obsPendente ? 'pill-ok' : 'pill-atencao');
+              const diasTxt = i.dias == null ? 'Sem prazo' : (i.dias < 0 ? `Vencido há ${Math.abs(i.dias)}d` : `Faltam ${i.dias}d`);
+              return `
+                <div class="insp-item">
+                  <div class="insp-item-top" style="cursor:default">
+                    <div>
+                      <div class="insp-title">${esc(i.nome)} ${i.analista !== '—' ? `<span class="pill pill-muted">${esc(i.analista)}</span>` : ''}</div>
+                      <div class="insp-sub">${esc([i.periodicidade ? 'Ciclo: ' + i.periodicidade : '', i.ultimoEnvio ? 'Último envio: ' + i.ultimoEnvio : '', i.data ? 'Limite: ' + i.data : ''].filter(Boolean).join(' · ') || 'Sem datas cadastradas')}</div>
+                      ${i.obs ? `<div style="font-size:0.72rem;color:var(--amber);margin-top:3px">Obs.: ${esc(i.obs)}</div>` : ''}
+                    </div>
+                    <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px">
+                      <span class="pill ${pCls}">${esc(i.status)}</span>
+                      <span style="font-size:0.71rem;color:var(--text-secondary);font-weight:700">${esc(diasTxt)}</span>
+                    </div>
+                  </div>
+                </div>`;
+            }).join('');
+      } else {
+        title.textContent = 'Mapa de Risco — Inspeção de Pendências por Contrato';
+        const opcoes = [
+          { k: 'alto', l: 'Risco Alto' },
+          { k: 'medio', l: 'Risco Médio' },
+          { k: 'baixo', l: 'Risco Baixo' },
+          { k: 'todos', l: 'Todos' }
+        ];
+        chips.innerHTML = opcoes.map(o => `<button type="button" class="chip-btn${state.riscoSubFilter === o.k ? ' active' : ''}" data-risco-chip="${o.k}">${o.l}</button>`).join('');
+        chips.querySelectorAll('[data-risco-chip]').forEach(b => {
+          b.addEventListener('click', () => {
+            state.riscoSubFilter = b.dataset.riscoChip;
+            state.risco = state.riscoSubFilter === 'todos' ? 'all' : state.riscoSubFilter;
+            renderAll();
+          });
+        });
+
+        const itens = state.riscoSubFilter === 'todos' ? [...base] : base.filter(c => c.risco === state.riscoSubFilter);
+        itens.sort((a, b) => (a.dias ?? -9999) - (b.dias ?? -9999));
+
+        list.innerHTML = !itens.length
+          ? '<div style="font-size:0.8rem;color:var(--text-muted);padding:8px">Nenhum contrato neste nível de risco.</div>'
+          : itens.map(c => {
+              const pends = c.pendenciasLista || [];
+              const aberto = state.expandedContractId === c.id;
+              const pCls = c.risco === 'alto' ? 'pill-vencido' : (c.risco === 'medio' ? 'pill-atencao' : 'pill-ok');
+              return `
+                <div class="insp-item">
+                  <div class="insp-item-top" data-expand-id="${esc(c.id)}">
+                    <div>
+                      <div class="insp-title">
+                        <span>${esc(c.nome)}</span>
+                        <span class="pill pill-muted">${esc(c.tipo)}</span>
+                        <span class="pill ${pends.length ? 'pill-atencao' : 'pill-ok'}">${pends.length ? pends.length + ' pendência(s) ▾' : '✓ Regular'}</span>
+                      </div>
+                      <div class="insp-sub">${esc([c.empresa, c.objeto !== '—' ? c.objeto : '', 'Analista: ' + c.analista].filter(Boolean).join(' · '))}</div>
+                    </div>
+                    <span class="pill ${pCls}">${c.dias == null ? 'Sem data' : (c.dias > 0 ? '+' + c.dias + 'd' : c.dias + 'd')}</span>
+                  </div>
+                  <div class="insp-pends" ${aberto ? '' : 'hidden'}>
+                    ${pends.length
+                      ? pends.map(p => `<div class="pend-row ${p.sev}"><strong>[${esc(p.cat)}]</strong> ${esc(p.txt)}</div>`).join('')
+                      : '<div class="pend-row ok">✓ Nenhuma pendência operacional ou de vigência identificada.</div>'}
+                  </div>
+                </div>`;
+            }).join('');
+
+        list.querySelectorAll('[data-expand-id]').forEach(row => {
+          row.addEventListener('click', () => {
+            state.expandedContractId = state.expandedContractId === row.dataset.expandId ? null : row.dataset.expandId;
+            renderInspector(base);
+          });
+        });
+      }
+    }
+
+    function renderTable(base) {
+      let rows = base.filter(c => {
+        if (state.tab === 'saude' && c.tipo !== 'Saúde') return false;
+        if (state.tab === 'clt' && c.tipo !== 'CLT') return false;
+        if (state.analyst !== 'all' && c.analista !== state.analyst) return false;
+        if (state.risco !== 'all' && c.risco !== state.risco) return false;
+        if (state.search) {
+          const alvo = norm([c.nome, c.empresa, c.objeto, c.analista, c.status].join(' '));
+          if (!alvo.includes(state.search)) return false;
+        }
+        const st = state.status;
+        if (st === 'all') return true;
+        if (st === 'ok') return c.status === 'OK';
+        if (st === 'vencido') return c.status === 'Vencido';
+        if (st === 'critico') return c.status === 'Crítico';
+        if (st === 'atencao') return c.status === 'Atenção';
+        if (st === 'pendente') return c.status === 'Pendente' || c.status === 'Sem status';
+        if (st === 'encerrado') return c.status === 'Encerrado';
+        if (st === 'urgente') return c.status === 'Vencido' || c.status === 'Crítico';
+        if (st === 'atencao_pend') return c.status === 'Atenção' || c.status === 'Pendente' || c.status === 'Sem status';
+        if (st === 'pend_op') return c.temPendenciaOp;
+        return true;
+      });
+
+      rows.sort((a, b) => (a.dias == null ? 999999 : a.dias) - (b.dias == null ? 999999 : b.dias));
+      lastFilteredRows = rows;
+
+      const tbody = document.getElementById('tableBody');
+      if (!rows.length) {
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;padding:28px;color:var(--text-muted)">Nenhum contrato encontrado para este filtro.</td></tr>`;
+      } else {
+        tbody.innerHTML = rows.map(c => {
+          const stPill = {
+            'OK': 'pill-ok',
+            'Vencido': 'pill-vencido',
+            'Crítico': 'pill-critico',
+            'Atenção': 'pill-atencao',
+            'Encerrado': 'pill-muted'
+          }[c.status] || 'pill-muted';
+
+          const dCls = c.dias == null ? '' : (c.dias < 0 ? 'neg' : (c.dias <= 30 ? 'crit' : (c.dias <= 90 ? 'warn' : 'pos')));
+          const diasStr = c.dias == null ? 'Sem data' : `${c.dias > 0 ? '+' : ''}${c.dias} dias`;
+          const empCls = norm(c.empresa).includes('proservice') ? 'pill-proserv' : 'pill-proseg';
+          const subInfo = [c.objeto !== '—' ? c.objeto : '', c.dataTermino ? 'Término: ' + c.dataTermino : ''].filter(Boolean).join(' · ');
+
+          return `
+            <tr>
+              <td>
+                <div class="contract-cell-title">${esc(c.nome)}</div>
+                ${subInfo ? `<div class="contract-cell-sub" title="${esc(subInfo)}">${esc(subInfo)}</div>` : ''}
+              </td>
+              <td>${esc(c.tipo)}</td>
+              <td><span class="pill ${empCls}">${esc(c.empresa)}</span></td>
+              <td><span class="days-val ${dCls}">${esc(diasStr)}</span></td>
+              <td>
+                <span class="pill ${stPill}">${esc(c.status)}</span>
+                ${c.temPendenciaOp ? `<span class="pill pill-atencao" title="${esc(c.pendenciasDetalhe.join(', '))}">+Pend.</span>` : ''}
+              </td>
+              <td>
+                <div class="analyst-cell">
+                  <span class="analyst-avatar">${esc(getInitials(c.analista))}</span>
+                  <span>${esc(c.analista)}</span>
+                </div>
+              </td>
+            </tr>`;
+        }).join('');
+      }
+
+      const parts = [`${rows.length} contrato${rows.length !== 1 ? 's' : ''}`];
+      if (state.analyst !== 'all') parts.push(`Analista: ${state.analyst}`);
+      if (state.status !== 'all') parts.push(`Filtro: ${state.status}`);
+      if (state.risco !== 'all') parts.push(`Risco: ${state.risco}`);
+      document.getElementById('statusLine').textContent = parts.join(' · ');
+    }
+
+    function renderRightSidebar(base, ft) {
+      // 1. Notificações dinâmicas
+      const nVenc = base.filter(c => c.status === 'Vencido').length;
+      const nCrit = base.filter(c => c.status === 'Crítico').length;
+      const nDiv = base.filter(c => c.alertaDivergente || c.dataInconsistente).length;
+
+      const notifs = [];
+      if (nVenc) notifs.push({ cls: 'danger', ico: '!', title: `${nVenc} contratos vencidos`, sub: 'Providenciar aditivo ou encerramento', act: () => aplicarFiltroRapido('vencido') });
+      if (nCrit) notifs.push({ cls: 'warning', ico: '▲', title: `${nCrit} contrato(s) em estado crítico`, sub: 'Vencimento em até 30 dias', act: () => aplicarFiltroRapido('critico') });
+      if (ft.vencido) notifs.push({ cls: 'warning', ico: '👕', title: `${ft.vencido} fardamentos vencidos`, sub: 'Renovação anual/semestral pendente', act: () => abrirFardamento('Vencido') });
+      if (nDiv) notifs.push({ cls: 'cyan', ico: '⚡', title: `${nDiv} divergência(s) na planilha`, sub: 'Status manual difere dos dias restantes', act: () => abrirRisco('alto') });
+      notifs.push({ cls: 'lime', ico: '✓', title: 'Sincronização Google Sheets', sub: `${rawData.contratos.length} contratos monitorados`, act: () => sincronizar() });
+
+      const nFeed = document.getElementById('notificationsFeed');
+      nFeed.innerHTML = notifs.slice(0, 4).map((n, i) => `
+        <div class="feed-item" data-notif-idx="${i}">
+          <div class="feed-icon ${n.cls}">${n.ico}</div>
+          <div class="feed-copy"><strong>${esc(n.title)}</strong><span>${esc(n.sub)}</span></div>
+        </div>`).join('');
+      nFeed.querySelectorAll('[data-notif-idx]').forEach(el => {
+        el.addEventListener('click', () => notifs[+el.dataset.notifIdx].act());
+      });
+
+      // 2. Prazos Críticos (Top 4 contratos vigentes/vencidos mais urgentes)
+      const urgentes = base
+        .filter(c => c.status !== 'Encerrado' && typeof c.dias === 'number')
+        .sort((a, b) => a.dias - b.dias)
+        .slice(0, 4);
+
+      document.getElementById('activitiesFeed').innerHTML = urgentes.map(c => {
+        const cls = c.dias < 0 ? 'danger' : (c.dias <= 30 ? 'warning' : 'lime');
+        const sub = c.dias < 0 ? `Vencido há ${Math.abs(c.dias)} dias · ${c.analista}` : `Vence em ${c.dias} dias · ${c.analista}`;
+        return `
+          <div class="feed-item" data-act-name="${esc(c.nome)}">
+            <div class="feed-icon ${cls}">${esc(getInitials(c.nome))}</div>
+            <div class="feed-copy"><strong>${esc(c.nome)}</strong><span>${esc(sub)}</span></div>
+          </div>`;
+      }).join('');
+      document.querySelectorAll('[data-act-name]').forEach(el => {
+        el.addEventListener('click', () => {
+          state.search = norm(el.dataset.actName);
+          document.getElementById('globalSearch').value = el.dataset.actName;
+          renderAll();
+          document.getElementById('blocoLista').scrollIntoView({ behavior: 'smooth' });
+        });
+      });
+
+      // 3. Lista de Analistas Responsáveis (com pill verde neon igual à referência)
+      const mapAnalistas = {};
+      base.forEach(c => {
+        if (!c.analista || c.analista === '—') return;
+        mapAnalistas[c.analista] = (mapAnalistas[c.analista] || 0) + 1;
+      });
+      const analistas = Object.entries(mapAnalistas).sort((a, b) => b[1] - a[1]);
+      document.getElementById('btnClearAnalyst').hidden = state.analyst === 'all';
+
+      const aContainer = document.getElementById('analystsList');
+      aContainer.innerHTML = analistas.map(([nome, qtd]) => `
+        <button type="button" class="analyst-item${state.analyst === nome ? ' active' : ''}" data-analyst="${esc(nome)}">
+          <span class="analyst-item-left">
+            <span class="analyst-avatar">${esc(getInitials(nome))}</span>
+            <span class="analyst-item-name">${esc(nome)}</span>
+          </span>
+          <span class="analyst-count-tag">${qtd}</span>
+        </button>`).join('');
+
+      aContainer.querySelectorAll('[data-analyst]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.analyst = state.analyst === btn.dataset.analyst ? 'all' : btn.dataset.analyst;
+          renderAll();
+        });
+      });
+    }
+
+    // ==========================================================================
+    // 4. INTERAÇÕES, FILTROS & EXPORTAÇÃO
+    // ==========================================================================
+    function aplicarFiltroRapido(st) {
+      state.status = st;
+      state.risco = 'all';
+      document.getElementById('quickStatusSelect').value = ['all','ok','vencido','critico','atencao','pendente','encerrado'].includes(st) ? st : 'all';
+      document.querySelectorAll('.kpi-card').forEach(k => k.classList.toggle('active', k.dataset.kpiFilter === st));
+      renderAll();
+    }
+
+    function abrirFardamento(sub = 'Todos') {
+      state.inspectorMode = state.inspectorMode === 'fardamento' && state.fardSubFilter === sub ? null : 'fardamento';
+      state.fardSubFilter = sub;
+      renderAll();
+      if (state.inspectorMode) document.getElementById('inspectorDrawer').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function abrirRisco(nivel = 'alto') {
+      state.inspectorMode = 'risco';
+      state.riscoSubFilter = nivel;
+      state.risco = nivel === 'todos' ? 'all' : nivel;
+      renderAll();
+      document.getElementById('inspectorDrawer').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    // Eventos KPIs
+    document.querySelectorAll('.kpi-card').forEach(card => {
+      card.addEventListener('click', () => {
+        const f = card.dataset.kpiFilter;
+        if (f === 'conformidade') abrirRisco('todos');
+        else aplicarFiltroRapido(f);
+      });
+    });
+
+    // Eventos Legenda do Donut
+    document.querySelectorAll('[data-ov-filter]').forEach(el => {
+      el.addEventListener('click', () => {
+        const f = el.dataset.ovFilter;
+        if (f === 'saude' || f === 'clt') {
+          state.tab = f;
+          document.querySelectorAll('.regime-tab').forEach(t => t.classList.toggle('active', t.dataset.tab === f));
+          renderAll();
+        } else {
+          aplicarFiltroRapido(f);
+        }
+      });
+    });
+
+    // Mini cards & Botões de Risco
+    document.getElementById('cardFardTrigger').addEventListener('click', () => abrirFardamento('Todos'));
+    document.getElementById('cardPendOpTrigger').addEventListener('click', () => aplicarFiltroRapido(state.status === 'pend_op' ? 'all' : 'pend_op'));
+    document.querySelectorAll('[data-risco-btn]').forEach(b => {
+      b.addEventListener('click', () => abrirRisco(b.dataset.riscoBtn));
+    });
+    document.getElementById('btnCloseInspector').addEventListener('click', () => {
+      state.inspectorMode = null;
+      state.risco = 'all';
+      renderAll();
+    });
+
+    // Menu Lateral Esquerdo
+    document.querySelectorAll('[data-nav]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('[data-nav]').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const target = btn.dataset.nav;
+        document.getElementById('sidebarLeft').classList.remove('open');
+
+        if (target === 'overview') {
+          state.tab = 'todos'; state.status = 'all'; state.risco = 'all'; state.inspectorMode = null;
+          document.getElementById('breadcrumbCurrent').textContent = 'Visão Geral';
+          document.getElementById('workspaceTitle').textContent = 'Visão Geral';
+        } else if (target === 'saude') {
+          state.tab = 'saude'; state.inspectorMode = null;
+          document.getElementById('breadcrumbCurrent').textContent = 'Contratos Saúde';
+          document.getElementById('workspaceTitle').textContent = 'Contratos Saúde';
+        } else if (target === 'clt') {
+          state.tab = 'clt'; state.inspectorMode = null;
+          document.getElementById('breadcrumbCurrent').textContent = 'Contratos CLT';
+          document.getElementById('workspaceTitle').textContent = 'Contratos CLT';
+        } else if (target === 'fardamento') {
+          state.inspectorMode = 'fardamento'; state.fardSubFilter = 'Todos';
+          document.getElementById('breadcrumbCurrent').textContent = 'Controle de Fardamento';
+        } else if (target === 'risco') {
+          state.inspectorMode = 'risco'; state.riscoSubFilter = 'alto'; state.risco = 'alto';
+          document.getElementById('breadcrumbCurrent').textContent = 'Mapa de Risco';
+        }
+        document.querySelectorAll('.regime-tab').forEach(t => t.classList.toggle('active', t.dataset.tab === state.tab));
+        renderAll();
+      });
+    });
+
+    // Tabs da Tabela
+    document.querySelectorAll('.regime-tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        state.tab = tab.dataset.tab;
+        document.querySelectorAll('.regime-tab').forEach(t => t.classList.toggle('active', t === tab));
+        renderAll();
+      });
+    });
+
+    // Seletor de Empresa (Consolidado / PROSEG / PROSERVICE)
+    document.querySelectorAll('[data-company-choice]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.company = btn.dataset.companyChoice;
+        document.documentElement.dataset.company = state.company;
+        document.querySelectorAll('[data-company-choice]').forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
+        const mapLabel = { all: 'Visão Consolidada', proseg: 'PROSEG · Saúde & CLT', proservice: 'PROSERVICE · Especialidades' };
+        document.getElementById('sidebarCompanyLabel').textContent = mapLabel[state.company];
+        renderAll();
+      });
+    });
+
+    // Busca Global + Atalho Cmd/Ctrl+K
+    const searchInput = document.getElementById('globalSearch');
+    searchInput.addEventListener('input', e => {
+      state.search = norm(e.target.value);
+      renderAll();
+    });
+    document.addEventListener('keydown', e => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        searchInput.focus();
+      }
+    });
+
+    // Select de Status & Reset
+    document.getElementById('quickStatusSelect').addEventListener('change', e => aplicarFiltroRapido(e.target.value));
+    document.getElementById('btnClearAnalyst').addEventListener('click', () => { state.analyst = 'all'; renderAll(); });
+    document.getElementById('btnResetAll').addEventListener('click', () => {
+      state.tab = 'todos'; state.status = 'all'; state.risco = 'all'; state.analyst = 'all'; state.search = ''; state.inspectorMode = null;
+      searchInput.value = '';
+      document.getElementById('quickStatusSelect').value = 'all';
+      document.querySelectorAll('.regime-tab').forEach(t => t.classList.toggle('active', t.dataset.tab === 'todos'));
+      renderAll();
+    });
+
+    // Mobile Drawer & Tema
+    document.getElementById('mobileMenuBtn').addEventListener('click', () => {
+      document.getElementById('sidebarLeft').classList.toggle('open');
+    });
+
+    const themeBtn = document.getElementById('themeToggle');
+    themeBtn.addEventListener('click', () => {
+      const isDark = document.documentElement.dataset.theme !== 'light';
+      document.documentElement.dataset.theme = isDark ? 'light' : 'dark';
+      themeBtn.querySelector('.icon-sun').style.display = isDark ? 'none' : 'block';
+      themeBtn.querySelector('.icon-moon').style.display = isDark ? 'block' : 'none';
+    });
+
+    // Exportar CSV & PDF
+    function exportarCSV() {
+      const lista = lastFilteredRows.length ? lastFilteredRows : rawData.contratos;
+      if (!lista.length) return;
+      const sep = ';', q = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
+      const head = ['Contrato / Município', 'Regime', 'Empresa', 'Objeto', 'Status', 'Vigência', 'Início', 'Término', 'Dias Restantes', 'Analista'].join(sep);
+      const body = lista.map(c => [q(c.nome), q(c.tipo), q(c.empresa), q(c.objeto), q(c.status), q(c.vigencia), q(c.dataInicio), q(c.dataTermino), q(c.dias ?? ''), q(c.analista)].join(sep));
+      const blob = new Blob(['\uFEFF' + [head, ...body].join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `contratos-proseg-proservice-${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+    }
+    document.getElementById('sideExportCsv').addEventListener('click', exportarCSV);
+    document.getElementById('promoBtnCsv').addEventListener('click', exportarCSV);
+    document.getElementById('sidePrintPdf').addEventListener('click', () => window.print());
+    document.getElementById('promoBtnPdf').addEventListener('click', () => window.print());
+
+    // ==========================================================================
+    // 5. SINCRONIZAÇÃO REMOTA GOOGLE SHEETS + SNAPSHOT REAL IMEDIATO
+    // ==========================================================================
+    function lerJSONP(nome) {
+      return new Promise((ok, erro) => {
+        const cb = '__gv' + Date.now() + Math.floor(Math.random() * 1e6);
+        const sc = document.createElement('script');
+        const limpar = () => { clearTimeout(t); delete window[cb]; sc.remove(); };
+        const t = setTimeout(() => { limpar(); erro(new Error('timeout')); }, 12000);
+        window[cb] = resp => {
+          limpar();
+          if (!resp || resp.status !== 'ok') { erro(new Error('inválido')); return; }
+          const fmt = c => {
+            if (!c) return '';
+            if (typeof c.v === 'number' && isFinite(c.v)) return String(Math.round(c.v));
+            if (c.f != null && String(c.f).trim() !== '') return String(c.f).trim();
+            if (c.v == null) return '';
+            const s = String(c.v), md = s.match(/^Date\((\d+),(\d+),(\d+)/);
+            return md ? `${String(+md[3]).padStart(2, '0')}/${String(+md[2] + 1).padStart(2, '0')}/${md[1]}` : s;
+          };
+          ok(resp.table.rows.map(r => (r.c || []).map(fmt)));
+        };
+        sc.onerror = () => { limpar(); erro(new Error('bloqueado')); };
+        sc.src = `https://docs.google.com/spreadsheets/d/${CONFIG.sheetId}/gviz/tq?headers=0&tqx=responseHandler:${cb}&sheet=${encodeURIComponent(nome)}&_=${Date.now()}`;
+        document.head.appendChild(sc);
+      });
+    }
+
+    async function lerAbaRemota(nome) {
+      const url = `https://docs.google.com/spreadsheets/d/${CONFIG.sheetId}/gviz/tq?tqx=out:csv&headers=0&sheet=${encodeURIComponent(nome)}&_=${Date.now()}`;
+      try {
+        const res = await fetch(url, { cache: 'no-store' });
+        if (!res.ok) throw new Error('HTTP');
+        const txt = await res.text();
+        if (/^\s*<(!doctype|html)/i.test(txt)) throw new Error('HTML');
+        return parseCSV(txt);
+      } catch (e) {
+        return await lerJSONP(nome);
+      }
+    }
+
+    let syncing = false;
+    async function sincronizar() {
+      if (syncing) return;
+      syncing = true;
+      document.getElementById('syncShortText').textContent = 'Sincronizando...';
+      try {
+        const [rSaude, rClt] = await Promise.all([
+          lerAbaRemota('CONTRATOS SAÚDE'),
+          lerAbaRemota('CONTRATOS CLT')
+        ]);
+        const cs = [...sheetToContratos(rSaude, 'Saúde'), ...sheetToContratos(rClt, 'CLT')];
+        if (cs.length) rawData.contratos = cs;
+
+        try {
+          const rFard = await lerAbaRemota(CONFIG.abaFardamento);
+          const fi = sheetToFardamento(rFard);
+          if (fi.length) rawData.fardamento.itens = fi;
+        } catch (e) {}
+
+        renderAll();
+        document.getElementById('syncDot').style.background = 'var(--emerald)';
+        document.getElementById('syncShortText').textContent = 'Google Sheets Online';
+      } catch (e) {
+        document.getElementById('syncDot').style.background = 'var(--amber)';
+        document.getElementById('syncShortText').textContent = 'Base Local Verificada';
+      }
+      const agora = new Date();
+      document.getElementById('lastUpdate').textContent = agora.toLocaleDateString('pt-BR') + ' ' + agora.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+      syncing = false;
+    }
+    document.getElementById('btnRefresh').addEventListener('click', sincronizar);
+
+    const SNAPSHOT_CSVS = {
+      saude: "4,CONTROLE DE CONTRATOS — SAÚDE,,,,,,,,,\n,PROSEG - Painel de acompanhamento de contratos e situação financeira,,,,,,,,,\n,,,,,,,,,,\nMUNICÍPIO,EMPRESA,VIGÊNCIA CONTRATUAL,DATA INÍCIO,DATA TÉRMINO,DIAS P/ VENCER,ALERTA VENCIMENTO,OBJETO DO CONTRATO,ANALISTA RESPONSÁVEL,NOTAS PENDENTES / MUNICÍPIOS,BANCO DE DADOS\nLAJE- BA,PROSEG,12 MESES,,,,,,,,\nSão Luiz do Paraitinga,,,,,,,,,,\nCBTU-RN,PROSEG,30 MESES,10/08/2025,10/02/2028,426,OK,,DOUGLAS,Em dia,Pendente\nCAPELINHA-MG,PROSEG,12 MESES,29/06/2026,29/06/2027,200,OK,,DOUGLAS,,\nMAQUINÉ-RS,PROSEG,12 MESES,06/11/2025,05/11/2026,-36,Encerrado,VETERINÁRIO,DOUGLAS,Em dia,Em dia\nAREIA-PB,PROSERVICE,5 MESES,16/05/2026,16/10/2026,0,Encerrado,MÉDICO/ ANGIOLOGITSA E UROLOGISTA,DOUGLAS,Em dia,Pendente\nALTANEIRA-CE,PROSERVICE,12 MESES,13/08/2026,13/11/2026,-28,Vencido,\"CARDIOLOGISTA, FONO, TERAPEUTA OCUPACIONAL, PEDIATRA, DERMATOLOGISTA, GINECOLOGISTA, ORTOPEDIA, ULTRASSONOGRAFISTA\",DOUGLAS,Em dia,Pendente\nSILVERANIA-MG,PROSERVICE,12 MESES,20/05/2026,20/05/2027,160,OK,MÉDICO/GINCECOLOGISTA,DOUGLAS,Em dia,Regularizado\nITAPERUÇU-PR,PROSERVICE,12 MESES,06/06/2026,06/06/2027,177,OK,ENFERMAGEM E ED. FISICO,DOUGLAS,Pendente,Pendente\nMÃE D'AGUA-PB,PROSERVICE,12 MESES,17/06/2026,17/06/2027,188,OK,MÉDICO/CLÍNICO GERAL,DOUGLAS,Em dia,Pendente\n\"IFRN-EDUCADOR FÍSICO \n(PAU DOS FERROS)\",PROSEG,12 MESES,08/09/2026,30/06/2026,-164,Vencido,EDUCADOR FÍSICO,MÁRIO JONAS,,\n\"IFRN-EDUCADOR FÍSICO\n (NATAL)\",PROSEG,,02/09/2025,,,,INSTRUTOR DE PILATES,EDUARDO,,Em dia\n\"IFRN-EDUCADOR FÍSICO \n(MOSSORÓ)\",PROSEG,,07/04/2026,,,,MASSAGISTA,EDUARDO,,\nMULTIDISCIPLINAR ,PROSEG,12 MESES,01/09/2025,31/08/2026,-102,Atenção,EQUIPE AVALIAÇÃO,EDNEIA ,Em dia,Em dia\nAVINLANDIA ,PROSEG,12 MESES,11/06/2026,11/06/2027,182,OK,DENTISTA,EDNEIA ,Em dia,Em dia\nSÃO JOSÉ DO CAIANA - PB,PROSERVICE,12 MESES ,31/12/2025,31/12/2026,20,Crítico,MÉDICO/ESPECIALIDADES,EDNEIA ,Em dia,Pendente\nSANTA LUCIA -PR,PROSERVICE,12 MESES,26/08/2025,26/08/2026,-107,Encerrado,GINECOLOGISTA ,EDNEIA ,Em dia,Pendente\nSÃO SEBASTIÃO DE AMOREIRA - PR,PROSERVICE,12 MESES ,18/08/2026,18/08/2027,250,OK,ENFERMEIROS E TEC. ENF.,EDNEIA ,Em dia,Em dia\nIARAS-SP,PROSERVICE,12 MESES,12/05/2026,12/05/2027,152,OK,ENFERMEIROS E TEC. ENF,EDNEIA ,Em dia,Em dia\nSÃO LUIZ DO PARAITINGA,PROSERVICE,12 MESES,10/06/2026,10/06/2027,181,OK,ENFERMEIROS,EDNEIA ,Em dia,Em dia\nASSÚ - RN,PROSEG,12 MESES,01/05/2025,01/05/2026,-224,Vencido,BIOQUÍMICO E FARMACÉUTICO,ERICK,Em dia,Em dia\nCBTU- PE,PROSEG,12 MESES,23/02/2024,22/08/2026,-111,Encerrado,MEDICO DO TRABALHO,ERICK,Em dia,Em dia\nMERUOCA- CE,PROSEG,12 MESES,,01/12/2026,-10,Vencido,CONSULTAS DE ESPECIALIDADES,GABRIELLA,Em dia,Em dia\nSESAP RN- HOSPI DEOCLÉCIO,PROSEG,12 MESES,,30/04/2027,140,OK,PLANTÕES MÉDICOS,ALLAN,Em dia,Em dia\nSESAP RN- INFECTO - HOSP RAFAEL,PROSEG,12 MESES,,14/07/2027,215,OK,PLANTÕES DE INFECTOLOGISTA,ALLAN,Em dia,Pendente\nSESAP RN- INFECTO 2- HOSP. TARCISIO E MULHER,PROSEG,12 MESES,,10/12/2026,-1,Vencido,PLANTÕES DE INFECTOLOGISTA,ALLAN,Em dia,Pendente\nSMS NATAL - PEDIATRIA,PROSEG,12 MESES,01/09/2025,31/08/2026,-102,Vencido,PLANTÕES DE PEDIATRIA,GABRIELLA,Em dia,Regularizado\nCARNAUBAIS - RN ,PROSERVICE,12 MESES ,,,,,PLANTÕES MÉDICOS,DOUGLAS,Pendente,\nSAMU- RN ,PROSEG,12 MESES,13/05/2026,30/04/2027,140,OK,PLANTÕES  MÉDICOS - UTI,ERICK,Regularizado,Regularizado",
+      clt: ",,CONTROLE DE CONTRATOS — CLT,,,,,,,,,,,,,,,,\n,,,,,,,,,,,,,,,,,,\nPROSEG - Painel de acompanhamento de obrigações e benefícios por contrato,,,,,,,,,,,,,,,,,,\n,,,,,,,,,,,,,,,,,,\nÓRGÃO,VIGÊNCIA,DATA INÍCIO,DATA TÉRMINO,DIAS P/ VENCER,ALERTA VENCIMENTO,TIPO DE MÃO DE OBRA,ANALISTA RESPONSÁVEL,VALE-TRANSPORTE,VALE-ALIMENTAÇÃO,PLANO DE SAÚDE,BSS - BENEFÍCIO SOCIAL SINDICAL,BSF - BENEFÍCIO SOCIAL FAMILIAR,PQM,SALÁRIOS,ENCARGOS,FATURAMENTO,OUTRAS PENDÊNCIAS FINANCEIRAS,SITUAÇÃO GERAL\nSRA-RN,5 ANOS (01/07/2024 a 01/07/2029),01/07/2024,01/07/2029,933,OK,MOTORISTA,EDUARDO,NÃO TEM,Em dia,Em dia,NÃO TEM,NÃO TEM,NÃO TEM,Em dia,Em dia,Em dia,Em dia,Em dia\nDNIT-RR,01/08/2025 a 01/04/2027 (20 meses),01/08/2025,01/04/2027,111,OK,MOTORISTA,EDUARDO,NÃO TEM,Em dia,NÃO TEM,NÃO TEM,NÃO TEM,NÃO TEM,Em dia,Em dia,Em dia,Em dia,Em dia\nTJ/RN MOTORISTA,30 meses (04/08/2025 a 04/02/2028),04/08/2025,04/02/2028,420,OK,MOTORISTA,LEANDRO,Em dia,Em dia,Em dia,NÃO TEM,NÃO TEM,NÃO TEM,Em dia,Regularizado,Regularizado,Regularizado,Em dia\nIFRN-PARNAMIRIM,36 MESES (20/03/2024 A 20/03/2027),20/03/2024,20/03/2027,99,OK,AUX. MAN. PREDIAL,EDUARDO,Em dia,NÃO TEM,Em dia,Em dia,NÃO TEM,Pendente,Em dia,Regularizado,Regularizado,Em dia,Pendente\nIFRN-NOVA CRUZ (ASB),02 ANOS (06/10/2025 A 05/10/2027),06/10/2025,05/10/2027,298,OK,AUX. SAÚDE BUCAL,EDUARDO,Em dia,NÃO TEM,Em dia,Em dia,NÃO TEM,Pendente,Em dia,Regularizado,Regularizado,Em dia,Pendente\n\"IFRN-NOVA CRUZ \n(AUX. MANUTENÇÃO)\",36 MESES (06/02/2024 A 06/02/2027),06/02/2026,06/02/2027,57,Atenção,\"PEDREIRO, ELETRICISTA, \nJARDINEIRO, AUX. MAN. PREDIAL\",EDUARDO,NÃO TEM,Em dia,Em dia,Em dia,NÃO TEM,Pendente,Em dia,Regularizado,Regularizado,Em dia,Pendente\n\"IFRN - TOUROS,\nUMARIZAL E SÃO MIGUEL\",12 MESES (31/10/2025 A 31/10/2026),31/10/2025,31/10/2026,-41,Vencido,ASG,EDUARDO,NÃO TEM,Em dia,Em dia,Em dia,NÃO TEM,Pendente,Em dia,Regularizado,Regularizado,Em dia,Pendente\nTJRN GARÇONS E COPEIROS,30 MESES (07/07/2025 a 07/01/2028),07/07/2026,07/01/2028,392,OK,GARÇOM E COPEIRO,CINTIA ,Em dia,Em dia,Em dia,NÃO TEM,NÃO TEM,NÃO TEM,Em dia,Regularizado,Regularizado,Em dia,Em dia\nCBTU/RN,30 MESES (28/08/2025 A 28/08/2028),28/08/2025,28/08/2028,626,OK,BILHETEIRO,CINTIA ,Em dia,Em dia,Em dia,NÃO TEM,NÃO TEM,NÃO TEM,Em dia,Regularizado,Regularizado,Em dia,Em dia\nSJTO,30 MESES (01/08/2025 a 01/08/2030),01/08/2025,01/08/2030,1329,OK,\"MÉDICO, ODONTÓLOGOA E PSICÓLOGO\",CINTIA ,NÃO TEM,NÃO TEM,NÃO TEM,NÃO TEM,NÃO TEM,NÃO TEM,Em dia,Regularizado,Regularizado,Em dia,Em dia\nTRE/TO,30 MESES 28/10/2024 A 28/10/2027,20/10/2024,28/10/2027,321,OK,AUX. EM SAÚDE BUCAL,CINTA ,NÃO TEM,Em dia,NÃO TEM,NÃO TEM,NÃO TEM,NÃO TEM,Em dia,Regularizado,Regularizado,Em dia,Em dia\nANATEL/BA,18/12/2023,18/12/2023,17/04/2027,127,OK,RECEPCIONISTA,ENZO,Em dia,Em dia,Em dia,NÃO TEM,NÃO TEM,NÃO TEM,Em dia,Regularizado,Regularizado,Em dia,Em dia\nSAMU - OPERADORES DE RÁDIO,12 MESES (14/07/2026 A 13/07/2027),14/07/2026,13/07/2027,214,OK,OPERADOR DE RÁDIO,ENZO,Em dia,Em dia,Em dia,NÃO TEM,NÃO TEM,NÃO TEM,Em dia,Regularizado,Regularizado,Em dia,Em dia\nUFERSA CARAÚBAS,30 MESES (19/02/2025 A 19/08/2027),19/02/2025),19/08/2027,251,OK,\"AUX DE LIMPEZA, AGENTE DE LIMPEZA E DESINFECÇÃO, COPEIRO, ENCARREGADO DE TURMA E JARDINEIRO\",ENZO,NÃO TEM,Em dia,Em dia,Em dia,NÃO TEM,NÃO TEM,Em dia,Regularizado,Regularizado,Em dia,Em dia",
+      fard: "CONTROLE DE FARDAMENTO — CONTRATOS 2026,,,,,,,\n,,,,,,,\n,,,,,,,\n,,,,,,,\nÓrgão,Início do Contrato,Último Envio,Periodicidade de Renovação,Próxima Data Limite,Dias Restantes,Status,Observações\nDNIT-RR,01/08/2025,09/09/2026,6 meses,09/03/2027,88,✅ EM DIA,\"Fica pendente o envio de um par de cada camisa, tamanho GG, para o Gleyson e o Jean, para envio posterior.\"\nSRA-RN,01/07/2024,14/09/2026,1 ano,14/09/2027,277,✅ EM DIA,Renovação completa dos uniformes a cada 1 ano.\nTJ/RN - MOTORISTAS,04/08/2025,11/09/2025,1 ano,11/09/2026,-91,🔴 VENCIDO,Renovação completa dos uniformes a cada 1 ano.\nIFRN-NOVA CRUZ ASB,06/10/2025,25/05/2026,1 ano,25/05/2027,165,✅ EM DIA,\n\"IFRN-NOVA CRUZ \nMANUTENÇÃO\",06/02/2024,06/03/2026,1 ano,06/03/2027,85,✅ EM DIA,\nIFRN-PARNAMIRIM,20/06/2026,10/08/2026,1 ano,10/08/2027,242,✅ EM DIA,\n\"IFRN-TOUROS,SÃO\nMIGUEL E UMARIZAL\",,,,,-,,\nTJRN GARÇONS E COPEIROS,03/08/2025,29/08/2025,1 ANO,03/08/2026,-130,🔴 VENCIDO,Renovação completa dos uniformes a cada 1 ano.\nCBTU/RN,28/08/2025,09/09/2026,1 ANO,09/09/2027,272,✅ EM DIA,Renovação completa dos uniformes a cada 1 ano.\nSJTO,01/08/2025,NÃO HÁ,NÃO HÁ,NÃO HÁ ,NÃO HÁ,NÃO HÁ,NÃO HÁ\nTRE/TO,28/10/2024,15/05/2026,6 MESES,15/11/2026,-26,🔴 VENCIDO,2 uniformes por envio (ciclo semestral).\nSAMU/RN,14/07/2026,13/07/2026,6 MESES,13/01/2027,33,✅ EM DIA,\nUFERSA - CARAÚBAS,19/02/2026,09/02/2026,1 ANO,09/02/2027,60,✅ EM DIA,\nANATEL,18/12/2023,04/04/2026,1 ANO,05/04/2027,115,✅ EM DIA,\"Uniforme da Sandra que iniciou em abril. As demais, a renovação deve ocorrer em julho/2027.\""
+    };
+
+    // Inicialização imediata com dados reais + sync em segundo plano
+    (function init() {
+      rawData.contratos = [
+        ...sheetToContratos(SNAPSHOT_CSVS.saude, 'Saúde'),
+        ...sheetToContratos(SNAPSHOT_CSVS.clt, 'CLT')
+      ];
+      rawData.fardamento.itens = sheetToFardamento(SNAPSHOT_CSVS.fard);
+      renderAll();
+      sincronizar();
+      setInterval(sincronizar, CONFIG.intervaloMin * 60 * 1000);
+    })();
+  </script>
+</body>
+</html>
